@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Gyan Play Puzzle</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #162036;
+    --card2: #1e2b47;
+    --accent: #38bdf8;
+    --gold: #facc15;
+    --pink: #f43f5e;
+    --green: #22c55e;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, sans-serif; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100%; max-width: 540px; margin: 0 auto; position: relative; background: radial-gradient(circle at top, #172554, #0b1120 65%); }
+  .hide { display: none !important; }
+
+  /* Header */
+  header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; background: rgba(15,23,42,.85); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.08); z-index: 10; }
+  .brand { font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #38bdf8, #facc15); -webkit-background-clip: text; color: transparent; }
+  .pills { display: flex; gap: 6px; align-items: center; }
+  .pill { background: var(--card2); border: 1px solid rgba(255,255,255,.12); border-radius: 99px; padding: 5px 10px; font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .icon-btn { background: var(--card2); border: 1px solid rgba(255,255,255,.15); color: #fff; border-radius: 10px; padding: 6px 9px; font-size: 14px; cursor: pointer; }
+
+  /* Main Scroll Area */
+  main { flex: 1; overflow-y: auto; padding: 14px; padding-bottom: 138px; }
+  .hero { background: linear-gradient(135deg, #1d4ed8, #7e22ce); border-radius: 20px; padding: 16px; margin-bottom: 16px; box-shadow: 0 10px 25px rgba(0,0,0,.35); display: flex; justify-content: space-between; align-items: center; }
+  .hero h2 { margin: 0 0 4px; font-size: 20px; }
+  .hero p { margin: 0; font-size: 12px; opacity: .9; }
+
+  .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .gcard { background: var(--card); border: 1px solid rgba(255,255,255,.1); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; transition: transform .12s; }
+  .gcard:active { transform: scale(.96); }
+  .gicon { font-size: 36px; line-height: 1; }
+  .gtitle { font-size: 15px; font-weight: 800; }
+  .gmeta { font-size: 11px; color: var(--muted); }
+  .badge { display: inline-block; background: rgba(56,189,248,.18); color: var(--accent); padding: 2px 7px; border-radius: 8px; font-size: 10px; font-weight: 700; width: fit-content; }
+
+  .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .qbtn { background: var(--card2); border: 1px solid rgba(255,255,255,.1); color: #fff; border-radius: 14px; padding: 10px 6px; font-size: 12px; font-weight: 700; text-align: center; cursor: pointer; position: relative; }
+  .dot { position: absolute; top: 6px; right: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+
+  /* 320x50 Banner Slot */
+  #bannerSlot {
+    position: fixed;
+    bottom: calc(env(safe-area-inset-bottom) + 58px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: 320px;
+    height: 50px;
+    background: rgba(15,23,42,.9);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 14;
+  }
+
+  /* Game Frame */
+  #gameShell { position: absolute; inset: 0; background: #000; display: flex; flex-direction: column; z-index: 20; }
+  #gameBar { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: #0f172a; border-bottom: 1px solid rgba(255,255,255,.1); gap: 6px; }
+  #gameBar .title { font-size: 13px; font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #gameFrame { flex: 1; width: 100%; border: 0; background: #061a3a; }
+  .gtool { background: var(--card2); color: #fff; border: 1px solid rgba(255,255,255,.15); border-radius: 10px; padding: 6px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+  /* Bottom Nav */
+  nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 540px; display: flex; justify-content: space-around; padding: 8px 4px calc(env(safe-area-inset-bottom) + 8px); background: rgba(15,23,42,.95); border-top: 1px solid rgba(255,255,255,.1); z-index: 15; }
+  nav button { background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+  nav button.on { color: var(--accent); }
+  nav button span { font-size: 18px; }
+
+  /* Modals */
+  .modal { position: fixed; inset: 0; background: rgba(2,6,23,.82); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .box { background: var(--card); border: 1px solid rgba(255,255,255,.15); border-radius: 22px; padding: 18px; width: 100%; max-width: 390px; max-height: 85vh; overflow-y: auto; text-align: center; }
+  .box h3 { margin: 0 0 10px; font-size: 20px; }
+  .btn { width: 100%; border: 0; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 800; color: #0f172a; background: linear-gradient(90deg, #38bdf8, #818cf8); cursor: pointer; margin-top: 8px; }
+  .btn.gold { background: linear-gradient(90deg, #fde047, #f59e0b); }
+  .btn.dark { background: var(--card2); color: #fff; border: 1px solid rgba(255,255,255,.15); }
+  .btn:disabled { opacity: .45; }
+
+  .dgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  .dcell { background: var(--card2); border-radius: 12px; padding: 8px 4px; font-size: 12px; border: 1px solid rgba(255,255,255,.08); }
+  .dcell b { display: block; font-size: 15px; color: var(--gold); }
+  .dcell.got { opacity: .45; }
+  .dcell.cur { border-color: var(--gold); box-shadow: 0 0 10px rgba(250,204,21,.4); }
+
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 10px; background: var(--card2); border-radius: 12px; margin-bottom: 6px; font-size: 13px; }
+  input { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: #0f172a; color: #fff; margin-bottom: 8px; font-size: 14px; }
+
+  #toast { position: fixed; top: 68px; left: 50%; transform: translateX(-50%); background: #fff; color: #0f172a; padding: 8px 16px; border-radius: 12px; font-size: 13px; font-weight: 800; z-index: 99; opacity: 0; pointer-events: none; transition: .2s; }
+  #toast.on { opacity: 1; }
+
+  /* Ad Overlay */
+  #adBox { position: fixed; inset: 0; background: #020617; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; }
+  .ad-card { background: var(--card); border: 1px solid rgba(56,189,248,.4); border-radius: 20px; padding: 18px 14px; width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+  #ad300Slot { width: 300px; height: 250px; background: #0f172a; border-radius: 10px; overflow: hidden; margin: 10px 0; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Header -->
+  <header>
+    <div class="brand">Gyan Play Puzzle</div>
+    <div class="pills">
+      <div class="pill">🪙 <span id="uCoins">100</span></div>
+      <div class="pill">ID: <span id="uId">-</span></div>
+      <button class="icon-btn" onclick="openModal('adminLogin')">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Main Lobby -->
+  <main id="lobby">
+    <div class="hero">
+      <div>
+        <h2>स्वागत है खिलाड़ी!</h2>
+        <p>4 गेम्स • अनलिमिटेड (2000+) लेवल्स • कोई टाइम लिमिट नहीं</p>
+      </div>
+      <div style="font-size:38px;">🧩</div>
+    </div>
+
+    <div class="quick-row">
+      <div class="qbtn" onclick="openDaily()">🎁 डेली रिवॉर्ड<i id="dailyDot" class="dot hide"></i></div>
+      <div class="qbtn" onclick="openSpin()">🎡 लकी स्पिन (<span id="spinCnt">1</span>)</div>
+      <div class="qbtn" onclick="openInvite()">👥 रेफ़र करें</div>
+    </div>
+
+    <div class="games-grid">
+      <div class="gcard" onclick="launchGame('arrow', 'Arrow Escape', 'arrow-escape.html')">
+        <div class="gicon">🏹</div>
+        <div class="gtitle">Arrow Escape</div>
+        <div class="badge">2000+ ∞ Auto</div>
+        <div class="gmeta">मिरर, बम, मैजिक बॉक्स, पोर्टल</div>
+      </div>
+
+      <div class="gcard" onclick="launchGame('color', 'Color Sort Master 3D', 'color-sort-master-3d-preview.html')">
+        <div class="gicon">🧪</div>
+        <div class="gtitle">Color Sort 3D</div>
+        <div class="badge">2000+ ∞ Auto</div>
+        <div class="gmeta">3D ग्लास ट्यूब व पोरिंग एनीमेशन</div>
+      </div>
+
+      <div class="gcard" onclick="launchGame('screw', 'Screw Master Mania', 'screw-master-mania-preview.html')">
+        <div class="gicon">🔩</div>
+        <div class="gtitle">Screw Master</div>
+        <div class="badge">2000+ ∞ Auto</div>
+        <div class="gmeta">लकड़ी व मेटल बोल्ट पज़ल</div>
+      </div>
+
+      <div class="gcard" onclick="launchGame('layer', 'Layer Puzzle 3D', 'layer-puzzle-3d-preview.html')">
+        <div class="gicon">🖼️</div>
+        <div class="gtitle">Layer Puzzle 3D</div>
+        <div class="badge">2000+ ∞ Auto</div>
+        <div class="gmeta">स्ट्रिप स्वैप व पिक्चर रीबिल्ड</div>
+      </div>
+    </div>
+
+    <div class="box" style="max-width:none; text-align:left; margin-top:8px;">
+      <h3 style="font-size:15px;">🏆 आज की रैंक बोनस</h3>
+      <div class="row"><span>🥇 1st रैंक</span><b style="color:var(--gold)">+200 Coins</b></div>
+      <div class="row"><span>🥈 2nd रैंक</span><b style="color:var(--accent)">+100 Coins</b></div>
+      <div class="row" style="margin:0"><span>🥉 3rd रैंक</span><b style="color:#fb923c">+50 Coins</b></div>
+    </div>
+  </main>
+
+  <!-- 320x50 Adsterra Banner Slot -->
+  <div id="bannerSlot">
+    <iframe id="banner320Frame" width="320" height="50" frameborder="0" scrolling="no" style="border:0;overflow:hidden;"></iframe>
+  </div>
+
+  <!-- Active Game Shell -->
+  <div id="gameShell" class="hide">
+    <div id="gameBar">
+      <button class="gtool" onclick="exitGame()">◀ मेनू</button>
+      <div class="title" id="gBarTitle">Game</div>
+      <button class="gtool" onclick="useHint()">💡 Hint (100/Ad)</button>
+      <button class="gtool" onclick="useLife()">❤️ Life (100/Ad)</button>
+      <button class="gtool" onclick="levelCompleted()">✔ जीते</button>
+    </div>
+    <iframe id="gameFrame"></iframe>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav id="bottomNav">
+    <button class="on" onclick="closeModals()"><span>🏠</span>होम</button>
+    <button onclick="openDaily()"><span>🎁</span>रिवॉर्ड</button>
+    <button onclick="openSpin()"><span>🎡</span>स्पिन</button>
+    <button onclick="openRank()"><span>🏆</span>रैंक</button>
+    <button onclick="openInvite()"><span>👥</span>इनवाइट</button>
+  </nav>
+</div>
+
+<!-- Modals -->
+<div id="mDaily" class="modal hide"><div class="box">
+  <h3>🎁 7-दिन का डेली रिवॉर्ड</h3>
+  <p style="font-size:12px;color:var(--muted);margin:0">7 दिन पूरे होने के बाद यह ऑफ़र अपने-आप बंद हो जाएगा।</p>
+  <div class="dgrid" id="dailyGrid"></div>
+  <button class="btn gold" id="btnClaimDaily" onclick="claimDaily()">रिवॉर्ड लें</button>
+  <button class="btn dark" onclick="closeModals()">बंद करें</button>
+</div></div>
+
+<div id="mSpin" class="modal hide"><div class="box">
+  <h3>🎡 लकी स्पिन</h3>
+  <p style="font-size:13px;color:var(--muted)">बचे हुए स्पिन: <b id="spinAvail" style="color:var(--gold)">1</b></p>
+  <div style="font-size:72px;margin:10px 0;" id="wheelIcon">🎡</div>
+  <p id="spinResult" style="font-weight:800;color:var(--green);min-height:20px;"></p>
+  <button class="btn gold" id="btnSpin" onclick="doSpin()">स्पिन करें (10–100 Coins)</button>
+  <button class="btn dark" onclick="closeModals()">बंद करें</button>
+</div></div>
+
+<div id="mRank" class="modal hide"><div class="box">
+  <h3>🏆 डेली लीडरबोर्ड</h3>
+  <div id="rankList"></div>
+  <button class="btn dark" onclick="closeModals()">बंद करें</button>
+</div></div>
+
+<div id="mInvite" class="modal hide"><div class="box">
+  <h3>👥 दोस्तों को रेफ़र करें</h3>
+  <p style="font-size:13px;color:var(--muted)">हर नए दोस्त के जुड़ने पर आपको <b>+1 एक्स्ट्रा लकी स्पिन</b> मिलेगा!</p>
+  <div class="row" style="justify-content:center;font-size:16px;font-weight:800;color:var(--gold)" id="refCodeBox">GPP-000000</div>
+  <button class="btn" onclick="copyRef()">रेफ़रल कोड कॉपी करें</button>
+  <button class="btn dark" onclick="simulateReferral()">+1 रेफ़रल टेस्ट करें (डेमो)</button>
+  <button class="btn dark" onclick="closeModals()">बंद करें</button>
+</div></div>
+
+<div id="mAdminLogin" class="modal hide"><div class="box">
+  <h3>🔐 Admin Login</h3>
+  <input id="admUser" placeholder="Username (admin)">
+  <input id="admPass" type="password" placeholder="Password (1234)">
+  <button class="btn" onclick="loginAdmin()">लॉगिन करें</button>
+  <button class="btn dark" onclick="closeModals()">रद्द करें</button>
+</div></div>
+
+<div id="mAdmin" class="modal hide"><div class="box">
+  <h3>⚙️ Admin Dashboard</h3>
+  <div class="row"><span>User ID</span><b id="aUid"></b></div>
+  <div class="row"><span>Total Coins</span><b id="aCoins"></b></div>
+  <div class="row"><span>Total Levels Played</span><b id="aLvl"></b></div>
+  <div class="row"><span>Total Ads Watched</span><b id="aAds"></b></div>
+  <button class="btn gold" onclick="S.coins+=500;save();refreshUI();openAdmin()">+500 Test Coins</button>
+  <button class="btn dark" onclick="localStorage.removeItem('gpp_v1');location.reload()">डेटा रीसेट करें</button>
+  <button class="btn dark" onclick="closeModals()">बंद करें</button>
+</div></div>
+
+<!-- Ad Overlay (300x250 Adsterra) -->
+<div id="adBox" class="hide">
+  <div class="ad-card">
+    <div style="font-size:12px;color:var(--accent);font-weight:800;margin-bottom:4px;">SPONSORED AD</div>
+    <h3 id="adTitle" style="margin:0 0 6px;font-size:17px;">Ad चल रहा है...</h3>
+    <div id="ad300Slot"></div>
+    <div style="font-size:28px;font-weight:900;color:var(--gold);margin:6px 0;" id="adTimer">15</div>
+    <button class="btn hide" id="btnCloseAd" onclick="finishAd()">बंद करें और इनाम लें</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ====== 1. AD & ECONOMY CONFIG ====== */
+const AD_CONFIG = {
+  banner320Key: '89894f3619206fa733cbefa6d35efea7',
+  box300Key: '974a5c36ab64c5d9bb7c42b2f093f44f',
+  scriptBase: 'https://bicea.org/22/',
+  rewardedDurationSec: 15,      // Hint / Life के लिए 15 सेकंड
+  interstitialDurationSec: 12,  // लेवल के बीच वाला Ad
+  noAdUntilLevel: 10,           // लेवल 1-10 तक कोई अचानक आने वाला Ad नहीं
+  midRangeEveryLevels: 3,       // लेवल 11-50 तक हर 3 लेवल बाद
+  highRangeEveryLevels: 4       // लेवल 50 के बाद हर 4 लेवल बाद
+};
+
+const DAILY_REWARDS = [10, 15, 20, 25, 30, 35, 40];
+
+/* ====== 2. STATE ====== */
+let S = {
+  id: 'GPP-' + Math.floor(100000 + Math.random() * 900000),
+  coins: 100,
+  totalLevels: 0,
+  totalAds: 0,
+  dailyClaimedDays: 0,
+  lastDailyDate: '',
+  spinsLeft: 1,
+  lastSpinDate: '',
+  referrals: 0,
+  activeGame: null,
+  levelStartTime: 0,
+  mistakes: 0
+};
+try { Object.assign(S, JSON.parse(localStorage.getItem('gpp_v1') || '{}')); } catch(e) {}
+const save = () => localStorage.setItem('gpp_v1', JSON.stringify(S));
+const today = () => new Date().toISOString().slice(0, 10);
+
+function checkDailySpin() {
+  if (S.lastSpinDate !== today()) {
+    S.lastSpinDate = today();
+    S.spinsLeft = Math.max(S.spinsLeft, 1);
+    save();
+  }
+}
+
+/* ====== 3. ADSTERRA SAFE IFRAME LOADER ====== */
+function loadAdsterraIntoFrame(frame, key, width, height) {
+  const doc = frame.contentDocument || frame.contentWindow.document;
+  doc.open();
+  doc.write(`
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;display:flex;align-items:center;justify-content:center;width:${width}px;height:${height}px;}</style></head>
+    <body>
+      <script>
+        atOptions = {
+          'key' : '${key}',
+          'format' : 'iframe',
+          'height' : ${height},
+          'width' : ${width},
+          'params' : {}
+        };
+      <\/script>
+      <script data-cfasync="false" src="${AD_CONFIG.scriptBase}${key}"><\/script>
+    </body>
+    </html>
+  `);
+  doc.close();
+}
+
+function initBannerAd() {
+  const f = document.getElementById('banner320Frame');
+  if (f) loadAdsterraIntoFrame(f, AD_CONFIG.banner320Key, 320, 50);
+}
+
+/* ====== 4. UI HELPERS ====== */
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2400);
+}
+function refreshUI() {
+  checkDailySpin();
+  $('uCoins').textContent = S.coins;
+  $('uId').textContent = S.id.slice(-4);
+  $('spinCnt').textContent = S.spinsLeft;
+  $('refCodeBox').textContent = S.id;
+  const canDaily = S.dailyClaimedDays < 7 && S.lastDailyDate !== today();
+  $('dailyDot').classList.toggle('hide', !canDaily);
+}
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.classList.add('hide'));
+}
+function openModal(id) {
+  closeModals();
+  $('m' + id.charAt(0).toUpperCase() + id.slice(1)).classList.remove('hide');
+}
+
+/* ====== 5. GAME LAUNCH & HIDDEN STOPWATCH ====== */
+function launchGame(key, title, file) {
+  S.activeGame = key;
+  S.levelStartTime = Date.now();
+  S.mistakes = 0;
+  $('gBarTitle').textContent = title;
+  $('gameFrame').src = file;
+  $('gameShell').classList.remove('hide');
+  $('bottomNav').classList.add('hide');
+  $('bannerSlot').classList.add('hide');
+  toast('कोई टाइम लिमिट नहीं! तेज़ खेलने पर 10–50 Coins बोनस');
+}
+function exitGame() {
+  $('gameFrame').src = 'about:blank';
+  $('gameShell').classList.add('hide');
+  $('bottomNav').classList.remove('hide');
+  $('bannerSlot').classList.remove('hide');
+  refreshUI();
+}
+
+function levelCompleted() {
+  const sec = (Date.now() - S.levelStartTime) / 1000;
+  S.totalLevels++;
+  let bonus = 10;
+  if (sec <= 25 && S.mistakes <= 1) bonus = 50;
+  else if (sec <= 45) bonus = 30;
+  else if (sec <= 75 && S.mistakes === 0) bonus = 20;
+
+  S.coins += bonus;
+  S.levelStartTime = Date.now();
+  S.mistakes = 0;
+  save();
+  refreshUI();
+  toast(`🎉 लेवल पूरा! +${bonus} Coins (${Math.round(sec)}s)`);
+
+  const n = S.totalLevels;
+  const showMid = n > AD_CONFIG.noAdUntilLevel && n <= 50 && n % AD_CONFIG.midRangeEveryLevels === 0;
+  const showHigh = n > 50 && n % AD_CONFIG.highRangeEveryLevels === 0;
+  if (showMid || showHigh) {
+    showAd('interstitial', 'छोटा ब्रेक (Ad)', () => toast('गेम जारी रखें!'));
+  }
+}
+
+/* ====== 6. HINT & EXTRA LIFE (100 Coins or Ad) ====== */
+function useHint() {
+  if (S.coins >= 100) {
+    S.coins -= 100; save(); refreshUI();
+    toast('💡 Hint अनलॉक! (-100 Coins)');
+  } else {
+    showAd('rewarded', 'Hint के लिए Ad देखें', () => toast('💡 Rewarded Hint अनलॉक!'));
+  }
+}
+function useLife() {
+  if (S.coins >= 100) {
+    S.coins -= 100; save(); refreshUI();
+    toast('❤️ +1 Extra Life मिली! (-100 Coins)');
+  } else {
+    showAd('rewarded', 'Extra Life के लिए Ad देखें', () => toast('❤️ +1 Extra Life मिल गई!'));
+  }
+}
+
+/* ====== 7. AD ENGINE (300x250 Adsterra) ====== */
+let adCallback = null, adInt = null;
+function showAd(type, title, onDone) {
+  adCallback = onDone;
+  S.totalAds++; save();
+  let t = type === 'rewarded' ? AD_CONFIG.rewardedDurationSec : AD_CONFIG.interstitialDurationSec;
+  $('adTitle').textContent = title;
+  $('adTimer').textContent = t;
+  $('btnCloseAd').classList.add('hide');
+
+  // Fresh iframe for 300x250 Adsterra
+  const slot = $('ad300Slot');
+  slot.innerHTML = '<iframe id="ad300Frame" width="300" height="250" frameborder="0" scrolling="no" style="border:0;overflow:hidden;"></iframe>';
+  loadAdsterraIntoFrame($('ad300Frame'), AD_CONFIG.box300Key, 300, 250);
+
+  $('adBox').classList.remove('hide');
+  clearInterval(adInt);
+  adInt = setInterval(() => {
+    t--;
+    $('adTimer').textContent = t;
+    if (t <= 0) {
+      clearInterval(adInt);
+      $('adTimer').textContent = '✓';
+      $('btnCloseAd').classList.remove('hide');
+    }
+  }, 1000);
+}
+function finishAd() {
+  $('adBox').classList.add('hide');
+  $('ad300Slot').innerHTML = '';
+  if (adCallback) adCallback();
+}
+
+/* ====== 8. DAILY REWARD (MAX 7 DAYS) ====== */
+function openDaily() {
+  const g = $('dailyGrid'); g.innerHTML = '';
+  DAILY_REWARDS.forEach((v, i) => {
+    const got = i < S.dailyClaimedDays;
+    const cur = i === S.dailyClaimedDays && S.dailyClaimedDays < 7 && S.lastDailyDate !== today();
+    g.innerHTML += `<div class="dcell ${got?'got':''} ${cur?'cur':''}">Day ${i+1}<b>+${v}</b></div>`;
+  });
+  const btn = $('btnClaimDaily');
+  if (S.dailyClaimedDays >= 7) {
+    btn.disabled = true; btn.textContent = '7-दिन का ऑफ़र पूरा (बंद)';
+  } else if (S.lastDailyDate === today()) {
+    btn.disabled = true; btn.textContent = 'आज का रिवॉर्ड ले चुके हैं';
+  } else {
+    btn.disabled = false; btn.textContent = `Claim +${DAILY_REWARDS[S.dailyClaimedDays]} Coins`;
+  }
+  openModal('daily');
+}
+function claimDaily() {
+  if (S.dailyClaimedDays >= 7 || S.lastDailyDate === today()) return;
+  const amt = DAILY_REWARDS[S.dailyClaimedDays];
+  S.coins += amt; S.dailyClaimedDays++; S.lastDailyDate = today();
+  save(); refreshUI(); openDaily();
+  toast(`+${amt} Coins डेली रिवॉर्ड मिला!`);
+}
+
+/* ====== 9. LUCKY SPIN & REFERRAL ====== */
+function openSpin() {
+  checkDailySpin();
+  $('spinAvail').textContent = S.spinsLeft;
+  $('btnSpin').disabled = S.spinsLeft <= 0;
+  $('spinResult').textContent = '';
+  openModal('spin');
+}
+function doSpin() {
+  if (S.spinsLeft <= 0) return;
+  S.spinsLeft--;
+  const prizes = [10, 20, 30, 50, 75, 100];
+  const won = prizes[Math.floor(Math.random() * prizes.length)];
+  S.coins += won; save(); refreshUI();
+  $('spinAvail').textContent = S.spinsLeft;
+  $('btnSpin').disabled = S.spinsLeft <= 0;
+  $('spinResult').textContent = `बधाई! आपको +${won} Coins मिले 🎉`;
+}
+function openInvite() { openModal('invite'); }
+function copyRef() {
+  navigator.clipboard?.writeText(S.id);
+  toast('रेफ़रल कोड कॉपी हो गया: ' + S.id);
+}
+function simulateReferral() {
+  S.referrals++; S.spinsLeft++; save(); refreshUI();
+  toast('नया रेफ़रल जुड़ा! +1 एक्स्ट्रा लकी स्पिन मिला');
+}
+
+/* ====== 10. LEADERBOARD & ADMIN ====== */
+function openRank() {
+  const rows = [
+    { name: '🥇 Rank 1 (Top Player)', pts: '200 Coins Bonus' },
+    { name: '🥈 Rank 2', pts: '100 Coins Bonus' },
+    { name: '🥉 Rank 3', pts: '50 Coins Bonus' },
+    { name: `आप (${S.id})`, pts: `${S.coins} Coins • ${S.totalLevels} Lv` }
+  ];
+  $('rankList').innerHTML = rows.map(r => `<div class="row"><span>${r.name}</span><b>${r.pts}</b></div>`).join('');
+  openModal('rank');
+}
+function loginAdmin() {
+  if ($('admUser').value === 'admin' && $('admPass').value === '1234') {
+    openAdmin();
+  } else {
+    toast('गलत Username या Password');
+  }
+}
+function openAdmin() {
+  $('aUid').textContent = S.id;
+  $('aCoins').textContent = S.coins;
+  $('aLvl').textContent = S.totalLevels;
+  $('aAds').textContent = S.totalAds;
+  openModal('admin');
+}
+
+refreshUI();
+initBannerAd();
+</script>
+</body>
+</html>
