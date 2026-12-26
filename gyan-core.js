@@ -40,11 +40,19 @@ window.GyanCore = (function () {
     };
   }
 
+  function getRemoteData() {
+    try {
+      const raw = localStorage.getItem(CFG_KEY);
+      return raw ? Object.assign(defaultConfig(), JSON.parse(raw)) : defaultConfig();
+    } catch (e) {
+      return defaultConfig();
+    }
+  }
+
   function getState() {
     try {
       const raw = localStorage.getItem(KEY);
       const s = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
-      // Auto-refill life timer check
       const refillMs = (Number(getRemoteData().config.Life_Refill_Minutes) || 15) * 60000;
       if (s.lives < 3) {
         const diff = Date.now() - (s.lastLifeTime || Date.now());
@@ -65,16 +73,6 @@ window.GyanCore = (function () {
     localStorage.setItem(KEY, JSON.stringify(s));
   }
 
-  function getRemoteData() {
-    try {
-      const raw = localStorage.getItem(CFG_KEY);
-      return raw ? Object.assign(defaultConfig(), JSON.parse(raw)) : defaultConfig();
-    } catch (e) {
-      return defaultConfig();
-    }
-  }
-
-  // Google Sheet se latest Config, Ads & Leaderboard lana (Online hone par)
   async function syncFromSheet() {
     if (!navigator.onLine) return getRemoteData();
     try {
@@ -88,7 +86,6 @@ window.GyanCore = (function () {
     return getRemoteData();
   }
 
-  // Apna score Google Sheet Leaderboard par bhejna
   async function pushScore() {
     if (!navigator.onLine) return;
     const s = getState();
@@ -193,9 +190,75 @@ window.GyanCore = (function () {
     saveState(s);
   }
 
+  // Common 15-20 sec Rewarded Ad / Buy Popup for all 4 games
+  function showRewardModal(type, onDone) {
+    const old = document.getElementById('gyan-ad-modal');
+    if (old) old.remove();
+
+    const rem = getRemoteData();
+    const cost = type === 'hint'
+      ? (Number(rem.config.Hint_Cost) || 100)
+      : (Number(rem.config.Life_Cost) || 100);
+    const label = type === 'hint' ? '💡 Hint' : '❤️ Life';
+    const adObj = rem.adConfig && rem.adConfig.Adsterra_Rewarded;
+    const adLink = adObj && adObj.code && adObj.code.startsWith('http') ? adObj.code : '';
+    const adOn = !adObj || adObj.status === 'ON';
+
+    const wrap = document.createElement('div');
+    wrap.id = 'gyan-ad-modal';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,8,24,.86);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif;';
+    wrap.innerHTML = `
+      <div style="width:100%;max-width:340px;background:#162044;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:20px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6);">
+        <h3 style="margin:0 0 8px;font-size:20px;">${label} khatam!</h3>
+        <p id="g-ad-msg" style="margin:0 0 14px;font-size:13px;color:#b8c7f5;">+1 ${label} lene ke liye Ad dekhein ya Points use karein.</p>
+        ${adOn ? `<button id="g-ad-watch" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad (15 sec) → +1 ${label}</button>` : ''}
+        <button id="g-ad-buy" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#00e5ff,#0088ff);color:#041e36;cursor:pointer;margin-bottom:8px;">🪙 ${cost} Points → +1 ${label}</button>
+        <button id="g-ad-close" style="width:100%;border:0;border-radius:14px;padding:10px;font-size:13px;font-weight:700;background:#243366;color:#dbe6ff;cursor:pointer;">Band karein</button>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+
+    let timer = null;
+    const close = () => { if (timer) clearInterval(timer); wrap.remove(); };
+    wrap.querySelector('#g-ad-close').onclick = close;
+
+    wrap.querySelector('#g-ad-buy').onclick = () => {
+      if (spendPoints(cost)) {
+        if (type === 'hint') addHints(1); else addLives(1);
+        close();
+        if (onDone) onDone(true);
+      } else {
+        wrap.querySelector('#g-ad-msg').textContent = 'Points kam hain! Ad dekhein.';
+      }
+    };
+
+    const wBtn = wrap.querySelector('#g-ad-watch');
+    if (wBtn) {
+      wBtn.onclick = () => {
+        if (adLink) window.open(adLink, '_blank');
+        wBtn.disabled = true;
+        wBtn.style.opacity = '0.7';
+        let left = 15;
+        wBtn.textContent = `⏳ Ad chal raha hai... ${left}s`;
+        timer = setInterval(() => {
+          left--;
+          if (left > 0) {
+            wBtn.textContent = `⏳ Ad chal raha hai... ${left}s`;
+          } else {
+            clearInterval(timer);
+            if (type === 'hint') addHints(1); else addLives(1);
+            close();
+            if (onDone) onDone(true);
+          }
+        }, 1000);
+      };
+    }
+  }
+
   return {
     getState, saveState, getRemoteData, syncFromSheet, pushScore,
     addPoints, spendPoints, addHints, useHint, addLives, useLife,
-    saveSettings, claimDailyReward, canSpinToday, markSpunToday, setLevel
+    saveSettings, claimDailyReward, canSpinToday, markSpunToday, setLevel,
+    showRewardModal
   };
 })();
