@@ -26,3 +26,8 @@ self.addEventListener('fetch', (e) => {
   if (e.request.url.includes('script.google.com')) return;
   e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
 });
+self.addEventListener('message', (e) => {
+  if (e.data && e.data.action === 'skipWaiting') {
+    self.skipWaiting();
+  }
+});
