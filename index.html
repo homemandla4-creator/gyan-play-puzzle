@@ -497,15 +497,5 @@
   window.addEventListener('online', () => { renderUI(); GyanCore.syncFromSheet().then(renderUI); });
   window.addEventListener('offline', renderUI);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
-
-  setInterval(() => { updateLifeTimer(); updateSpinStatus(); }, 1000);
-  renderUI();
-  GyanCore.syncFromSheet().then(renderUI);
-</script>
-</body>
-</html>
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
