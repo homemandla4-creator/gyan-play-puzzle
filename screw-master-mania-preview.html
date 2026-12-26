@@ -4,18 +4,14 @@
 <meta name="theme-color" content="#2b1f7a"><title>Screw Master – Gyan Play Puzzle</title>
 <style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(170deg,#2b1f7a,#4a2fa8 55%,#8a3fc7);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:manipulation}
-#c{position:fixed;inset:0;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hide{display:none!important}
-#gyan-bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,12,60,.92);border-bottom:1px solid rgba(255,255,255,.15)}
+#gyan-bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,12,60,.94);border-bottom:1px solid rgba(255,255,255,.15)}
 #gyan-bar a{text-decoration:none;background:#ffd23f;color:#3a2200;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:900;white-space:nowrap}
-.g-mid{font-size:13px;font-weight:900;color:#ffd23f}
+.g-mid{font-size:13px;font-weight:900;color:#ffd23f;white-space:nowrap}
 .g-stats{display:flex;gap:5px;font-size:11px;font-weight:800}
-.g-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 7px;border-radius:999px;white-space:nowrap}
-#hud-sub{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
-.spill{background:rgba(15,8,50,.55);border-radius:12px;padding:5px 10px;font-weight:800;font-size:12px}
-#tools{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 92px);display:flex;flex-direction:column;gap:8px;z-index:10}
-.ib{width:42px;height:42px;flex:none;border:0;border-radius:13px;background:#ffd23f;color:#3a2200;font-size:19px;font-weight:900;box-shadow:0 4px 0 #c28f00;cursor:pointer}
-.ib:active,.btn:active{transform:translateY(3px);box-shadow:none}
+.g-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 8px;border-radius:999px;white-space:nowrap;color:#fff;font-size:11px;font-weight:800}
+.g-pill.click{cursor:pointer;border-color:#ffd23f}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
 .modal{background:rgba(10,5,40,.82);z-index:30}
 h2{margin:0;font-size:28px}
@@ -23,7 +19,7 @@ h2{margin:0;font-size:28px}
 .btn.alt{background:#fff;color:#2b1f7a;box-shadow:0 6px 0 #a79fd6;font-size:16px;padding:12px}
 #eStars{font-size:52px;letter-spacing:6px;color:#ffd23f;text-shadow:0 3px 0 #a33f00}
 #eInfo{font-size:16px;font-weight:700;margin:0;line-height:1.5}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 90px);transform:translateX(-50%);background:#fff;color:#2b1f7a;padding:8px 16px;border-radius:14px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#fff;color:#2b1f7a;padding:8px 16px;border-radius:14px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 #toast.on{opacity:1}
 </style></head>
 <body>
@@ -32,20 +28,11 @@ h2{margin:0;font-size:28px}
   <div class="g-mid" id="g-lv">Lv 1</div>
   <div class="g-stats">
     <span class="g-pill" id="g-pts">🪙 0</span>
-    <span class="g-pill" id="g-hint">💡 0</span>
+    <button type="button" class="g-pill click" id="g-hint" title="Hint">💡 0</button>
     <span class="g-pill" id="g-life">❤️ 0</span>
   </div>
 </div>
 <canvas id="c"></canvas>
-<div id="hud-sub">
-  <div class="spill" id="hTime">⏱ 0:00</div>
-  <div class="spill" id="hScore">★ 0</div>
-</div>
-<div id="tools">
-  <button id="bHint" class="ib" aria-label="Hint">💡</button>
-  <button id="bRestart" class="ib" aria-label="Restart">↻</button>
-  <button class="ib bSnd" aria-label="Sound">🔊</button>
-</div>
 <section id="end" class="screen modal hide">
   <h2 id="eTitle"></h2>
   <div id="eStars"></div>
@@ -57,7 +44,7 @@ h2{margin:0;font-size:28px}
 <div id="toast"></div>
 <script src="gyan-core.js"></script>
 <script>'use strict';
-const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const $=q=>document.querySelector(q);
 const TAU=Math.PI*2,PHI=.62,COS=Math.cos(PHI),SIN=Math.sin(PHI),MAXLV=40,D=24;
 const COLORS=['#ff4d5e','#ffb020','#38d27c','#3aa0ff','#b36bff','#ff79c6','#22d3d3'];
 const WOODS=['#e0a458','#c98a4b','#efc17a','#b9773c'],METALS=['#a9b9c9','#8396aa','#c5d0db'];
@@ -65,9 +52,11 @@ const ease=u=>u*u*(3-2*u);
 
 let gc=GyanCore.getState();
 let S={unlocked:Math.min(MAXLV,gc.levels.screw||1),mute:gc.settings.sound===false};
+let L=null;
 function syncGyanBar(){
   gc=GyanCore.getState();
   S.unlocked=Math.min(MAXLV,gc.levels.screw||1);
+  S.mute=gc.settings.sound===false;
   $('#g-lv').textContent='Lv '+(L?L.LV.n:S.unlocked);
   $('#g-pts').textContent='🪙 '+gc.points;
   $('#g-hint').textContent='💡 '+gc.hints;
@@ -98,7 +87,10 @@ function gen(n,att){
  const e=Math.max(1,Math.min(48,n+[-3,0,2,-2,9][(n-1)%5])),nb=Math.min(2+Math.floor((e-1)/5),8),keys=Object.keys(SHAPES),per=3+(e>8)+(e>16)+(e>26),boards=[],sc=[];
  for(let i=0;i<nb;i++){
   let kind=i==0&&e<4?'rect':keys[Math.floor(r()*keys.length)],size=1.5+r()*.9,ang=r()*TAU,cx=(r()-.5)*3.2,cy=(r()-.5)*4.4;const ca=Math.cos(ang),sa=Math.sin(ang);
-  let poly=SHAPES[kind](size,r).map(([x,y])=>[cx+x*ca-y*sa,cy+x*sa+y*ca]);const k0=Math.min(1,4.1/Math.max(...poly.map(p=>Math.abs(p[0]))),4.5/Math.max(...poly.map(p=>Math.abs(p[1]))));if(k0<1){poly=poly.map(p=>[p[0]*k0,p[1]*k0]);cx*=k0;cy*=k0}const metal=r()<.3+e/110;
+  let poly=SHAPES[kind](size,r).map(([x,y])=>[cx+x*ca-y*sa,cy+x*sa+y*ca]);
+  const k0=Math.min(1,4.1/Math.max(...poly.map(p=>Math.abs(p[0]))),4.5/Math.max(...poly.map(p=>Math.abs(p[1]))));
+  if(k0<1){poly=poly.map(p=>[p[0]*k0,p[1]*k0]);cx*=k0;cy*=k0}
+  const metal=r()<.3+e/110;
   const b={poly,i,z:i*.5,th:.34,mat:metal?'metal':'wood',col:(metal?METALS:WOODS)[Math.floor(r()*(metal?3:4))],grain:ang,screws:[],cx,cy,dir:r()<.5?-1:1};
   let want=per+Math.floor(r()*2),tries=0;
   while(b.screws.length<want&&tries++<300){
@@ -112,7 +104,7 @@ function gen(n,att){
  for(let k=0;k<T;k++)q.push(k<C?k:Math.floor(r()*C));shuf(q);
  const cols=[];q.forEach(c=>cols.push(c,c,c));shuf(cols);sc.forEach((s,i)=>s.c=cols[i]);
  const cov=sc.map(s=>{const a=[];for(let j=s.b+1;j<nb;j++)if(inPoly(s.x,s.y,boards[j].poly))a.push(j);return a});
- return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<12?5:e<30?4:3,tl:Math.round(45+sc.length*(9-Math.min(e,36)*.1))}}
+ return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<12?5:e<30?4:3}}
 
 const init=LV=>({rem:new Uint8Array(LV.sc.length),park:[],boxes:[0,1,2].map(k=>k<LV.q.length?{c:LV.q[k],n:0,vn:0,k}:null),q:Math.min(3,LV.q.length)});
 const cl=s=>({rem:s.rem.slice(),park:s.park.slice(),boxes:s.boxes.map(b=>b&&{...b}),q:s.q});
@@ -138,15 +130,18 @@ function solve(LV,s0){
   bad.add(key);return false}
  return dfs(cl(s0||init(LV)))?path:null}
 const cache={};
-function levelFor(n){if(cache[n])return cache[n];let LV;for(let a=0;a<40;a++){LV=gen(n,a);if(LV.sol=solve(LV))break}return cache[n]=LV}
+function levelFor(n){if(cache[n])return cache[n];let LV;for(let a=0;a<25;a++){LV=gen(n,a);if(LV.sol=solve(LV))break}return cache[n]=LV}
 
 const cv=$('#c'),ctx=cv.getContext('2d');
-let W,H,dpr,F,CX,CY,TR={},L=null,clock=0;
+let W=0,H=0,dpr=1,F=400,CX=0,CY=0,TR={},clock=0;
 const proj=(x,y,z)=>{const s=F/(D-(z*COS-y*SIN));return[CX+x*s,CY-(y*COS+z*SIN)*s,s]};
 function layout(){
- dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
- const th=Math.min(220,Math.max(162,H*.26)),top=88,sh=H-th-top,P=L?L.LV.P:5,bw=(W-36-16)/3,bh=Math.min(82,th*.42);
- F=Math.min(W*.95*D/8.6,sh*D/10);CX=W/2;CY=top+sh/2+.9*F/D;
+ dpr=Math.min(2,window.devicePixelRatio||1);
+ W=window.innerWidth||document.documentElement.clientWidth||360;
+ H=window.innerHeight||document.documentElement.clientHeight||640;
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ const th=Math.min(210,Math.max(152,H*.25)),top=62,sh=Math.max(200,H-th-top),P=L?L.LV.P:5,bw=(W-36-16)/3,bh=Math.min(80,th*.42);
+ F=Math.min(W*.92*D/8.6,sh*D/10.2);CX=W/2;CY=top+sh/2+.4*F/D;
  TR={bw,bh,bx:k=>18+k*(bw+8),by:H-th+12,hr:Math.min(bw*.12,bh*.27),pr:Math.min(22,(W-36)/P*.32),ps:(W-36)/P,ty:H-th};
  TR.py=(TR.by+bh+H)/2-4}
 addEventListener('resize',layout);
@@ -173,9 +168,9 @@ function drawBoard(b){
  const tr=([x,y],z)=>{const dx=x-b.cx,dy=y-b.cy;return proj(b.cx+dx*ca-dy*sa,b.cy+dx*sa+dy*ca,z+dz)};
  const top=b.poly.map(p=>tr(p,b.z+b.th)),bot=b.poly.map(p=>tr(p,b.z)),gr=b.poly.map(p=>tr(p,0));
  ctx.globalAlpha=a;
- if(!b.fall){ctx.fillStyle='rgba(10,0,40,.28)';path2(gr.map((p,k)=>[p[0]+4,p[1]+6]));ctx.fill()}
+ if(!b.fall){ctx.fillStyle='rgba(10,0,40,.28)';path2(gr.map((p)=>[p[0]+4,p[1]+6]));ctx.fill()}
  for(let k=0;k<n;k++){
-  const p=b.poly[k],q=b.poly[(k+1)%n],ex=(q[0]-p[0])*ca-(q[1]-p[1])*sa,ey=(q[0]-p[0])*sa+(q[1])*ca-p[1]*ca;
+  const p=b.poly[k],q=b.poly[(k+1)%n],ex=(q[0]-p[0])*ca-(q[1]-p[1])*sa,ey=(q[0]-p[0])*sa+(q[1]-p[1])*ca;
   const nx=ey,ny=-ex,len=Math.hypot(nx,ny)||1;if(ny>=0)continue;
   ctx.fillStyle=shade(b.col,.5+.2*(-nx/len)+.12*(-ny/len));path2([top[k],top[(k+1)%n],bot[(k+1)%n],bot[k]]);ctx.fill()}
  path2(top);
@@ -220,7 +215,7 @@ function drawGame(){
 
 function mk(LV){
  return{LV,st:init(LV),sc:LV.sc.map(s=>({...s,state:0,lift:0,rot:Math.random()*6,t:0,shake:0,px:0,py:0,r:10})),boards:LV.boards.map(b=>({...b,free:false,fall:0})),
-  pend:[],time:LV.tl,score:0,combo:0,lastTap:-9,over:0,hint:null}}
+  pend:[],score:0,combo:0,lastTap:-9,over:0,hint:null}}
 function startLevel(n){
  ac();musicOn=true;sfx.click();const LV=levelFor(n);L=mk(LV);layout();$('#end').classList.add('hide');syncGyanBar()}
 function target(s,i){
@@ -238,13 +233,11 @@ function upd(s,i,dt){
   s.px=s.x0+(T.x-s.x0)*e;s.py=s.y0+(T.y-s.y0)*e-Math.sin(u*Math.PI)*60;s.r=s.r0+(T.r-s.r0)*e;if(u>=1)arrive(s,i,T)}
  else if(s.state==3){const T=target(s,i),k=Math.min(1,dt*14);s.px+=(T.x-s.px)*k;s.py+=(T.y-s.py)*k}}
 function update(dt){
- if(!L.over){L.time-=dt;if(L.time<=0){L.time=0;end(false,"Time's up!")}}
  L.boards.forEach(b=>{if(b.free)b.fall+=dt});
  L.sc.forEach((s,i)=>upd(s,i,dt));
  L.pend.forEach(b=>{if(b.leaving){b.lt+=dt;if(b.lt>.45){b.gone=1;if(b.nx){b.nx.hide=false;b.nx.born=clock}}}});L.pend=L.pend.filter(b=>!b.gone);
  if(L.hint){L.hint.t-=dt;if(L.hint.t<=0)L.hint=null}
- if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}
- const t=Math.ceil(L.time);$('#hTime').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('#hScore').textContent='★ '+L.score}
+ if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}}
 const stuck=()=>!L.st.rem.every(Boolean)&&L.st.park.length>=L.LV.P&&!L.sc.some((s,i)=>!s.state&&free(L.LV,L.st,i)&&boxFor(L.st,s.c)>=0);
 function tap(px,py){
  if(!L||L.over)return;ac();
@@ -258,37 +251,48 @@ function tap(px,py){
  for(const e of ev){const t=L.sc[e.i];t.ev=e;t.state=e.fp?2:1;t.t=e.fp?.35:0;if(e.fp){t.x0=t.px;t.y0=t.py;t.r0=t.r}if(e.done){L.pend.push(e.box);e.box.nx=e.nb}}
  sfx.unscrew();L.hint=null;
  if(stuck()){L.over=2;const Lc=L;setTimeout(()=>{if(L===Lc)end(false,'No moves left')},1000)}}
-function hint(){
+function useHintNow(){
  if(!L||L.over)return;
- if(!GyanCore.useHint()){toast('Hint कम हैं');return}
- syncGyanBar();sfx.click();
- const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
- if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
- L.hint={i,t:3}}
+ if(GyanCore.useHint()){
+  syncGyanBar();sfx.click();
+  const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
+  if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
+  if(i>=0)L.hint={i,t:3};
+ } else {
+  GyanCore.showRewardModal('hint', ok => {
+   syncGyanBar();
+   if(ok && L && !L.over && GyanCore.useHint()){
+    syncGyanBar();
+    const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
+    if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
+    if(i>=0)L.hint={i,t:3};
+   }
+  });
+ }}
 function end(win,why){
  if(!L||L.done)return;L.done=1;musicOn=false;const n=L.LV.n;
  if(win){
-  const ratio=L.time/L.LV.tl,stars=ratio>.5?3:ratio>.25?2:1,coins=20+stars*10+(n%5==0?50:0);
+  const coins=30+(n%5==0?50:0);
   GyanCore.addPoints(coins);
   GyanCore.setLevel('screw',Math.min(MAXLV,n+1));
   syncGyanBar();sfx.win();
-  $('#eTitle').textContent='Level '+n+' Clear!';$('#eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('#eTitle').textContent='Level '+n+' Clear!';$('#eStars').textContent='★★★';
   $('#eInfo').textContent='+'+coins+' 🪙';$('#bNext').classList.toggle('hide',n>=MAXLV)}
  else{
   GyanCore.useLife();syncGyanBar();
+  if(GyanCore.getState().lives<=0){
+   GyanCore.showRewardModal('life', () => syncGyanBar());
+  }
   L.over=2;sfx.lose();$('#eTitle').textContent='Level Failed';$('#eStars').textContent='';$('#eInfo').textContent=why;$('#bNext').classList.add('hide')}
  $('#end').classList.remove('hide')}
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)}
-function sndLabel(){$('.bSnd').textContent=S.mute?'🔇':'🔊'}
-$('.bSnd').onclick=()=>{S.mute=!S.mute;GyanCore.saveSettings({sound:!S.mute});ac();if(MG)MG.gain.value=S.mute?0:1;sndLabel();sfx.click()};
-$('#bHint').onclick=hint;
-$('#bRestart').onclick=()=>startLevel(L.LV.n);
+$('#g-hint').onclick=useHintNow;
 $('#bRetry').onclick=()=>startLevel(L.LV.n);
 $('#bNext').onclick=()=>startLevel(L.LV.n+1);
 cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
 
 let last=0;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(L){update(dt);drawGame()}}
-layout();sndLabel();startLevel(S.unlocked);requestAnimationFrame(loop);
+layout();startLevel(S.unlocked);requestAnimationFrame(loop);
 </script></body></html>
