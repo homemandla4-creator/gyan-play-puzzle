@@ -497,5 +497,26 @@
   window.addEventListener('online', () => { renderUI(); GyanCore.syncFromSheet().then(renderUI); });
   window.addEventListener('offline', renderUI);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          const bar = document.createElement('div');
+          bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:999;background:#ffd23f;color:#2b1a00;padding:10px 14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+          bar.innerHTML = '<span>🎉 नया अपडेट आ गया है!</span><button style="border:0;background:#2b1a00;color:#fff;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer">Update Now</button>';
+          bar.querySelector('button').onclick = () => nw.postMessage({ action: 'skipWaiting' });
+          document.body.appendChild(bar);
+        }
+      });
+    });
+  }).catch(() => {});
+
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!refreshing) {
+      refreshing = true;
+      location.reload();
+    }
+  });
 }
