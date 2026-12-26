@@ -11,13 +11,11 @@ body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;text-a
 #gyan-bar a{text-decoration:none;background:var(--card);border:1px solid var(--a);color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}
 .g-mid{font-size:13px;font-weight:800;color:var(--a)}
 .g-stats{display:flex;gap:5px;font-size:11px;font-weight:800}
-.g-pill{background:var(--card);border:1px solid rgba(255,255,255,.16);padding:5px 7px;border-radius:999px;white-space:nowrap}
-#app{max-width:520px;width:100%;flex:1;margin:auto;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:auto}
-button{font:600 14px system-ui;color:var(--ink);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:10px;cursor:pointer}
+.g-pill{background:var(--card);border:1px solid rgba(255,255,255,.16);padding:5px 8px;border-radius:999px;white-space:nowrap;color:#fff;font-size:11px;font-weight:800}
+.g-pill.click{cursor:pointer;border-color:#ffd23f}
+#app{max-width:520px;width:100%;flex:1;margin:auto;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+button.main, button.sub{font:600 14px system-ui;color:var(--ink);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:12px;cursor:pointer}
 button.main{background:var(--b);border-color:var(--b);font-size:18px}
-button:disabled{opacity:.35}
-.row{display:flex;gap:6px;justify-content:space-between;align-items:center}
-.row>button{flex:1;padding:9px 4px;font-size:12px}
 canvas{width:100%;touch-action:manipulation;margin:auto 0}
 p{margin:2px;font-size:13px}
 h1,h2{margin:8px 0}
@@ -27,7 +25,7 @@ h1,h2{margin:8px 0}
   <div class="g-mid" id="g-lv">Lv 1</div>
   <div class="g-stats">
     <span class="g-pill" id="g-pts">🪙 0</span>
-    <span class="g-pill" id="g-hint">💡 0</span>
+    <button type="button" class="g-pill click" id="g-hint" title="Hint">💡 0</button>
     <span class="g-pill" id="g-life">❤️ 0</span>
   </div>
 </div>
@@ -48,8 +46,8 @@ function syncGyanBar(){
   if(lEl)lEl.textContent='❤️ '+gc.lives;
 }
 const T={
-  en:'Play|Daily|Levels|Progress|Achievements|Settings|Back|Hint|Undo|New|+5 Moves|Freeze|Level|Moves|Time|Level Complete!|Next|Retry|Out of moves|Time is up|Sound|Language|Theme|Gift|Blocked!|Not enough hints',
-  hi:'खेलें|डेली|लेवल|प्रगति|उपलब्धियाँ|सेटिंग्स|वापस|Hint|Undo|नया|+5 चाल|Freeze|लेवल|चालें|समय|लेवल पूरा!|अगला|फिर से|चालें खत्म|समय खत्म|आवाज़|भाषा|थीम|तोहफ़ा|रास्ता बंद!|Hint कम हैं'
+  en:'Play|Daily|Levels|Progress|Achievements|Settings|Back|Hint|Undo|New|+5 Moves|Freeze|Level|Moves|Time|Level Complete!|Next|Retry|Out of moves|Time is up|Sound|Language|Theme|Gift|Blocked!|No hints left',
+  hi:'खेलें|डेली|लेवल|प्रगति|उपलब्धियाँ|सेटिंग्स|वापस|Hint|Undo|नया|+5 चाल|Freeze|लेवल|चालें|समय|लेवल पूरा!|अगला|फिर से|चालें खत्म|समय खत्म|आवाज़|भाषा|थीम|तोहफ़ा|रास्ता बंद! -1 ❤️|Hint खत्म!'
 };
 const t=i=>T[S.lang].split('|')[i];
 const COL=['#00e5ff','#ff4bea','#ffe14d','#ff5c45','#b2f04b'];
@@ -133,22 +131,35 @@ let ac;
 function beep(f,d=.12,v=.08){if(!S.sound)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 const btn=(label,fn,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>{beep(520,.05);fn()};return b};
 const el=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
-const row=(...c)=>{const r=el('div','','row');r.append(...c);return r};
 let G=null;
 function screen(...c){G=null;app.replaceChildren(...c);syncGyanBar()}
 function theme(){const h=THEMES[S.theme];document.documentElement.style.setProperty('--bg',h[0]);document.documentElement.style.setProperty('--card',h[1])}
+
+// Top bar ke 💡 Hint symbol par tap karne se Hint chalega
+$('#g-hint').onclick=()=>{
+  if(!G||G.end)return;
+  if(GyanCore.useHint()){
+    hint();
+    syncGyanBar();
+    beep(660,.08);
+  } else {
+    GyanCore.showRewardModal('hint', ok => {
+      syncGyanBar();
+      if(ok && G && !G.end && GyanCore.useHint()){
+        hint();
+        syncGyanBar();
+      }
+    });
+  }
+};
 
 function play(level,salt=0){
  let g;do g=generate(level,salt++);while(!verify(g));
  const need=g.list.length+g.list.filter(p=>p.ice).length;
  const cv=document.createElement('canvas'),info=el('p','');
- const tools=row(
-   btn('💡 '+t(7),()=>{if(!G||G.end)return;if(GyanCore.useHint()){hint();syncGyanBar()}else toast(t(25))}),
-   btn('↶ '+t(8),()=>{if(!G||G.end||!G.hist.length)return;undo();hud()}),
-   btn('↻ '+t(9),()=>play(level,salt))
- );
- screen(info,cv,tools);
- G={level,n:g.n,sp:g.sp,list:g.list,total:g.list.length,hist:[],fly:[],dots:[],used:0,hinted:null,
+ // Neeche ke Undo, Naya aur Hint buttons hata diye gaye hain
+ screen(info,cv);
+ G={level,n:g.n,sp:g.sp,list:g.list,total:g.list.length,fly:[],dots:[],used:0,hinted:null,
   moves:g.f<0&&level>100&&level%3==0?need+5:null,time:g.f<0&&level>300&&level%10==0?30+need*3:null,freeze:0,info,cv,msg:''};
  syncGyanBar();hud();
  cv.onpointerdown=e=>{if(G.end)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*G.n-.5,y=(e.clientY-r.top)/r.height*G.n-.5;
@@ -158,26 +169,34 @@ function play(level,salt=0){
   if(best)tap(best)};
 }
 function use(k){const s=G.sp[k];
- if(s=='switch'){G.hist.push(snap());for(const q in G.sp)if(G.sp[q]=='laser')delete G.sp[q];beep(800);return true}
- if(s&&s[0]=='#'){G.hist.push(snap());G.sp[k]=COL[(COL.indexOf(s)+1)%5];beep(700);return true}}
+ if(s=='switch'){for(const q in G.sp)if(G.sp[q]=='laser')delete G.sp[q];beep(800);return true}
+ if(s&&s[0]=='#'){G.sp[k]=COL[(COL.indexOf(s)+1)%5];beep(700);return true}}
 function toast(m){if(!G)return;G.msg=m;hud();const me=G;setTimeout(()=>{if(G==me){me.msg='';hud()}},1200)}
 function hud(){if(!G)return;G.info.textContent=G.msg||['➤ '+G.list.length+'/'+G.total,G.moves!=null&&t(13)+' '+G.moves,G.time!=null&&t(14)+' '+G.time+'s'].filter(Boolean).join('   ')}
-const snap=()=>({list:G.list.map(p=>({...p})),moves:G.moves,sp:{...G.sp}});
-function blast(k){const [a,b]=k.split(',').map(Number),u=G.cv.width/G.n;G.hist.push(snap());delete G.sp[k];if(G.moves!=null)G.moves--;
+function blast(k){const [a,b]=k.split(',').map(Number),u=G.cv.width/G.n;delete G.sp[k];if(G.moves!=null)G.moves--;
  const dist=p=>Math.min(...p.cells.map(c=>Math.hypot(c[0]-a,c[1]-b)));
  const gone=[...G.list].sort((p,q)=>dist(p)-dist(q)).slice(0,5+G.level%4);
  G.list=G.list.filter(p=>!gone.includes(p));G.hinted=null;
  gone.forEach(p=>p.cells.forEach(c=>{for(let i=0;i<3;i++)G.dots.push({x:(c[0]+.5)*u,y:(c[1]+.5)*u,vx:(Math.random()-.5)*u*.25,vy:(Math.random()-.5)*u*.25,life:1,c:i?'#ffb020':p.color})}));
  [90,70,55].forEach((f,i)=>setTimeout(()=>beep(f,.4,.2),i*60));hud();
  if(!G.list.length)finish(true);else if(G.moves!=null&&G.moves<=0)finish(false,18)}
-function undo(){const h=G.hist.pop();G.list=h.list;G.moves=h.moves;G.sp=h.sp;G.hinted=null}
 function hint(){G.hinted=G.list.find(p=>canGo(p,G))}
 function tap(p){
  if(G.moves!=null)G.moves--;
- if(p.spin&&!canGo(p,G)){G.hist.push(snap());const h=p.cells[0];for(let i=0;i<3;i++){p.d=(p.d+1)%4;const a=h[0]-D[p.d][0],b=h[1]-D[p.d][1];
+ if(p.spin&&!canGo(p,G)){const h=p.cells[0];for(let i=0;i<3;i++){p.d=(p.d+1)%4;const a=h[0]-D[p.d][0],b=h[1]-D[p.d][1];
    if(a>=0&&b>=0&&a<G.n&&b<G.n&&!G.sp[a+','+b]&&!G.list.some(q=>q!==p&&q.cells.some(c=>c[0]==a&&c[1]==b))){p.cells=[h,[a,b]];break}p.cells=[h]}beep(600)}
- else if(!canGo(p,G)){G.used++;p.shake=performance.now();beep(130,.2);toast(p.lock&&G.total-G.list.length<p.lock?'🔒 '+(p.lock-G.total+G.list.length):t(24))}
- else{G.hist.push(snap());if(G.moves!=null)G.hist.at(-1).moves++;
+ else if(!canGo(p,G)){
+  // Teer takrane (blocked hone) par turant 1 Life kam hogi
+  G.used++;p.shake=performance.now();beep(130,.2);
+  const hadLife=GyanCore.useLife();
+  syncGyanBar();
+  if(!hadLife || GyanCore.getState().lives<=0){
+    GyanCore.showRewardModal('life', () => syncGyanBar());
+  } else {
+    toast(p.lock&&G.total-G.list.length<p.lock?'🔒 '+(p.lock-G.total+G.list.length):t(24));
+  }
+ }
+ else{
   if(p.ice){p.ice=0;beep(900,.1)}
   else{p.path=route(p,G).path;let gone=[p];if(p.bomb)gone.push(...G.list.filter(q=>q!==p&&q.cells.some(a=>p.cells.some(b=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])==1))));
    G.list=G.list.filter(q=>!gone.includes(q));gone.forEach(q=>G.fly.push({p:q,at:performance.now()}));
@@ -190,7 +209,10 @@ function finish(win,why){
  setTimeout(()=>{if(G!=me)return;
   if(!win){
     GyanCore.useLife();syncGyanBar();
-    screen(el('h2',t(why)),btn(t(17),()=>play(me.level),'main'),btn('← Home',()=>location.href='index.html'));
+    if(GyanCore.getState().lives<=0){
+      GyanCore.showRewardModal('life', () => syncGyanBar());
+    }
+    screen(el('h2',t(why)),btn(t(17),()=>play(me.level),'main'),btn('← Home',()=>location.href='index.html','sub'));
     return;
   }
   const stars=me.used==0?3:me.used<4?2:1;
@@ -201,7 +223,7 @@ function finish(win,why){
   syncGyanBar();
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110));
   screen(el('h1','★'.repeat(stars)+'☆'.repeat(3-stars)),el('h2',t(15)),el('p','+'+reward+' 🪙'),
-   btn(t(16),()=>play(nextLv),'main'),btn('← Home',()=>location.href='index.html'))},700)}
+   btn(t(16),()=>play(nextLv),'main'),btn('← Home',()=>location.href='index.html','sub'))},700)}
 setInterval(()=>{if(!G||G.end||G.time==null||document.hidden)return;if(G.freeze>0)G.freeze--;else if(--G.time<=0)finish(false,19);hud()},1000);
 
 function draw(now){
