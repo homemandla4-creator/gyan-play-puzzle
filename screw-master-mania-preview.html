@@ -1,300 +1,81 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="hi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#2b1f7a"><title>Screw Master Mania</title>
-<meta name="claude:search" content="Screw Master Mania is a 3D puzzle game. Tap screws, bolts and nuts to unscrew them from stacked wooden and metal boards and fill colour-matched boxes. Forty levels mixing easy and hard, timer, coins, hints and sound."><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+<meta name="theme-color" content="#2b1f7a"><title>Screw Master – Gyan Play Puzzle</title>
+<style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(170deg,#2b1f7a,#4a2fa8 55%,#8a3fc7);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:manipulation}
 #c{position:fixed;inset:0;touch-action:none}
 .hide{display:none!important}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:calc(env(safe-area-inset-top) + 8px) 8px 6px;pointer-events:none}
-#hud>*,#tools{pointer-events:auto}
-.pill{flex:1;text-align:center;background:rgba(15,8,50,.55);border-radius:14px;padding:11px 4px;font-weight:800;font-size:14px;white-space:nowrap}
-.ib{width:44px;height:44px;flex:none;border:0;border-radius:14px;background:#ffd23f;color:#3a2200;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c28f00;cursor:pointer}
+#gyan-bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,12,60,.92);border-bottom:1px solid rgba(255,255,255,.15)}
+#gyan-bar a{text-decoration:none;background:#ffd23f;color:#3a2200;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:900;white-space:nowrap}
+.g-mid{font-size:13px;font-weight:900;color:#ffd23f}
+.g-stats{display:flex;gap:5px;font-size:11px;font-weight:800}
+.g-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 7px;border-radius:999px;white-space:nowrap}
+#hud-sub{position:fixed;top:calc(env(safe-area-inset-top,0px) + 52px);left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
+.spill{background:rgba(15,8,50,.55);border-radius:12px;padding:5px 10px;font-weight:800;font-size:12px}
+#tools{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 92px);display:flex;flex-direction:column;gap:8px;z-index:10}
+.ib{width:42px;height:42px;flex:none;border:0;border-radius:13px;background:#ffd23f;color:#3a2200;font-size:19px;font-weight:900;box-shadow:0 4px 0 #c28f00;cursor:pointer}
 .ib:active,.btn:active{transform:translateY(3px);box-shadow:none}
-#tools{position:fixed;right:8px;top:calc(env(safe-area-inset-top) + 64px);display:flex;flex-direction:column;gap:10px}
 .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
-.modal{background:rgba(10,5,40,.78);z-index:5}
-h1{font-size:clamp(44px,13vw,84px);line-height:.92;margin:0 0 22px;text-shadow:0 4px 0 #ff8a00,0 8px 0 #a33f00,0 16px 26px rgba(0,0,0,.45)}
+.modal{background:rgba(10,5,40,.82);z-index:30}
 h2{margin:0;font-size:28px}
-.btn{width:min(280px,80vw);padding:16px;border:0;border-radius:20px;font:inherit;font-size:22px;font-weight:900;background:#ffd23f;color:#3a2200;box-shadow:0 6px 0 #c28f00;cursor:pointer}
-.btn.alt{background:#fff;color:#2b1f7a;box-shadow:0 6px 0 #a79fd6;font-size:18px;padding:13px}
-#hmInfo{margin:6px;opacity:.85;font-weight:700}
-#levels{justify-content:flex-start;align-items:stretch;gap:12px;padding-top:calc(env(safe-area-inset-top) + 12px)}
-#levels header{display:flex;align-items:center;gap:10px}#levels h2{flex:1;font-size:22px}#lvCoins{flex:none;padding:11px 14px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;overflow:auto;padding:4px 2px 24px}
-.lv{aspect-ratio:1;border:0;border-radius:18px;background:#ffd23f;color:#3a2200;font:inherit;font-size:22px;font-weight:900;box-shadow:0 5px 0 #c28f00;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
-.lv small{font-size:11px;letter-spacing:1px;color:#8a5a00}
-.lv:disabled{background:#5a4aa0;color:#b9aef0;box-shadow:0 5px 0 #3a2d78;cursor:default}
+.btn{width:min(280px,80vw);padding:15px;border:0;border-radius:20px;font:inherit;font-size:20px;font-weight:900;background:#ffd23f;color:#3a2200;box-shadow:0 6px 0 #c28f00;cursor:pointer}
+.btn.alt{background:#fff;color:#2b1f7a;box-shadow:0 6px 0 #a79fd6;font-size:16px;padding:12px}
 #eStars{font-size:52px;letter-spacing:6px;color:#ffd23f;text-shadow:0 3px 0 #a33f00}
-#eInfo{font-size:18px;font-weight:700;margin:0;line-height:1.5}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);background:#fff;color:#2b1f7a;padding:10px 16px;border-radius:14px;font-weight:800;opacity:0;pointer-events:none;transition:opacity .25s;max-width:86vw;text-align:center;z-index:9}
+#eInfo{font-size:16px;font-weight:700;margin:0;line-height:1.5}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 90px);transform:translateX(-50%);background:#fff;color:#2b1f7a;padding:8px 16px;border-radius:14px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
 #toast.on{opacity:1}
-@media(max-width:380px){.pill{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
 <body>
+<div id="gyan-bar">
+  <a href="index.html">← Home</a>
+  <div class="g-mid" id="g-lv">Lv 1</div>
+  <div class="g-stats">
+    <span class="g-pill" id="g-pts">🪙 0</span>
+    <span class="g-pill" id="g-hint">💡 0</span>
+    <span class="g-pill" id="g-life">❤️ 0</span>
+  </div>
+</div>
 <canvas id="c"></canvas>
-<div id="hud" class="hide"><button id="bPause" class="ib" aria-label="Pause">❚❚</button><div class="pill" id="hLv"></div><div class="pill" id="hTime"></div><div class="pill" id="hScore"></div><div class="pill" id="hCoin"></div></div>
-<div id="tools" class="hide"><button id="bHint" class="ib" aria-label="Hint">💡</button><button id="bRestart" class="ib" aria-label="Restart">↻</button><button class="ib bSnd" aria-label="Sound"></button></div>
-<section id="home" class="screen"><h1>Screw<br>Master<br>Mania</h1><button id="bPlay" class="btn">Play</button><button id="bLevels" class="btn alt">Levels</button><button class="btn alt bSnd"></button><p id="hmInfo"></p></section>
-<section id="levels" class="screen hide"><header><button id="bBack" class="ib" aria-label="Back">‹</button><h2>Choose a level</h2><span id="lvCoins" class="pill"></span></header><div id="grid"></div></section>
-<section id="pause" class="screen modal hide"><h2>Paused</h2><button id="bResume" class="btn">Resume</button><button id="bRestart2" class="btn alt">Restart</button><button id="bMenu1" class="btn alt">Menu</button></section>
-<section id="end" class="screen modal hide"><h2 id="eTitle"></h2><div id="eStars"></div><p id="eInfo"></p><button id="bNext" class="btn">Next level</button><button id="bRetry" class="btn alt">Play again</button><button id="bMenu2" class="btn alt">Menu</button></section>
+<div id="hud-sub">
+  <div class="spill" id="hTime">⏱ 0:00</div>
+  <div class="spill" id="hScore">★ 0</div>
+</div>
+<div id="tools">
+  <button id="bHint" class="ib" aria-label="Hint">💡</button>
+  <button id="bRestart" class="ib" aria-label="Restart">↻</button>
+  <button class="ib bSnd" aria-label="Sound">🔊</button>
+</div>
+<section id="end" class="screen modal hide">
+  <h2 id="eTitle"></h2>
+  <div id="eStars"></div>
+  <p id="eInfo"></p>
+  <button id="bNext" class="btn">Next Level</button>
+  <button id="bRetry" class="btn alt">Play Again</button>
+  <button class="btn alt" onclick="location.href='index.html'">← Home</button>
+</section>
 <div id="toast"></div>
+<script src="gyan-core.js"></script>
 <script>'use strict';
-/* Screw Master Mania - original puzzle game. Own 3D perspective renderer (no external libs, works offline). */
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
 const TAU=Math.PI*2,PHI=.62,COS=Math.cos(PHI),SIN=Math.sin(PHI),MAXLV=40,D=24;
 const COLORS=['#ff4d5e','#ffb020','#38d27c','#3aa0ff','#b36bff','#ff79c6','#22d3d3'];
 const WOODS=['#e0a458','#c98a4b','#efc17a','#b9773c'],METALS=['#a9b9c9','#8396aa','#c5d0db'];
 const ease=u=>u*u*(3-2*u);
 
-/* ---------- save ---------- */
-let S={coins:0,unlocked:1,stars:{},best:{},mute:false};
-try{Object.assign(S,JSON.parse(localStorage.getItem('smm')||'{}'))}catch(e){}
-const save=()=>{try{localStorage.setItem('smm',JSON.stringify(S))}catch(e){}};
+let gc=GyanCore.getState();
+let S={unlocked:Math.min(MAXLV,gc.levels.screw||1),mute:gc.settings.sound===false};
+function syncGyanBar(){
+  gc=GyanCore.getState();
+  S.unlocked=Math.min(MAXLV,gc.levels.screw||1);
+  $('#g-lv').textContent='Lv '+(L?L.LV.n:S.unlocked);
+  $('#g-pts').textContent='🪙 '+gc.points;
+  $('#g-hint').textContent='💡 '+gc.hints;
+  $('#g-life').textContent='❤️ '+gc.lives;
+}
 
-/* ---------- audio (synthesised, no files) ---------- */
 let AC,MG,musicOn=false,mi=0;
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination)}if(AC.state=='suspended')AC.resume();MG.gain.value=S.mute?0:1}catch(e){}}
 function tone(f,d,type='sine',v=.12,slide=0,when=0){if(!AC||S.mute)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.02)}
 const sfx={unscrew:()=>tone(260,.3,'sawtooth',.05,520),drop:()=>tone(520,.12,'triangle',.12,-220),buzz:()=>tone(110,.25,'square',.08),click:()=>tone(700,.07,'triangle',.1),
- box:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.13,0,i*.07)),win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.3,'triangle',.14,0,i*.1)),lose:()=>[330,277,220,165].forEach((f,i)=>tone(f,.3,'sawtooth',.07,0,i*.14))};
-const PAT=[262,330,392,330,294,349,440,349,262,330,392,523,392,330,294,247];
-setInterval(()=>{if(AC&&!S.mute&&musicOn){const n=PAT[mi%16];tone(n,.4,'sine',.035);if(mi%4==0)tone(n/2,1,'triangle',.05);mi++}},300);
-
-/* ---------- geometry ---------- */
-const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
-const edgeDist=(x,y,p)=>{let m=1e9;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));m=Math.min(m,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return m};
-const SHAPES={ // all counter-clockwise
- rect:(s,r)=>{const w=s*(1+r()*.35),h=s*.5;return[[-w,-h],[w,-h],[w,h],[-w,h]]},
- round:s=>Array.from({length:20},(_,i)=>[Math.cos(i/20*TAU)*s*.8,Math.sin(i/20*TAU)*s*.8]),
- hex:s=>Array.from({length:6},(_,i)=>[Math.cos(i/6*TAU)*s*.85,Math.sin(i/6*TAU)*s*.85]),
- L:s=>{const a=s*.9,b=s*.4;return[[-a,-a],[-a+2*b,-a],[-a+2*b,a-2*b],[a,a-2*b],[a,a],[-a,a]]},
- cross:s=>{const a=s*.95,b=s*.33;return[[-b,-a],[b,-a],[b,-b],[a,-b],[a,b],[b,b],[b,a],[-b,a],[-b,b],[-a,b],[-a,-b],[-b,-b]]},
- tri:s=>[[-s,-s*.7],[s,-s*.7],[0,s*.95]]};
-
-/* ---------- level generation ---------- */
-function gen(n,att){
- const r=rng(n*7919+att*104729+13),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
- const e=Math.max(1,Math.min(48,n+[-3,0,2,-2,9][(n-1)%5])),nb=Math.min(2+Math.floor((e-1)/5),8),keys=Object.keys(SHAPES),per=3+(e>8)+(e>16)+(e>26),boards=[],sc=[];
- for(let i=0;i<nb;i++){
-  let kind=i==0&&e<4?'rect':keys[Math.floor(r()*keys.length)],size=1.5+r()*.9,ang=r()*TAU,cx=(r()-.5)*3.2,cy=(r()-.5)*4.4;const ca=Math.cos(ang),sa=Math.sin(ang);
-  let poly=SHAPES[kind](size,r).map(([x,y])=>[cx+x*ca-y*sa,cy+x*sa+y*ca]);const k0=Math.min(1,4.1/Math.max(...poly.map(p=>Math.abs(p[0]))),4.5/Math.max(...poly.map(p=>Math.abs(p[1]))));if(k0<1){poly=poly.map(p=>[p[0]*k0,p[1]*k0]);cx*=k0;cy*=k0}const metal=r()<.3+e/110;
-  const b={poly,i,z:i*.5,th:.34,mat:metal?'metal':'wood',col:(metal?METALS:WOODS)[Math.floor(r()*(metal?3:4))],grain:ang,screws:[],cx,cy,dir:r()<.5?-1:1};
-  let want=per+Math.floor(r()*2),tries=0;
-  while(b.screws.length<want&&tries++<300){
-   const x=cx+(r()-.5)*2.6*size,y=cy+(r()-.5)*2.6*size;
-   if(!inPoly(x,y,poly)||edgeDist(x,y,poly)<.45||sc.some(s=>Math.hypot(s.x-x,s.y-y)<(s.b==i?.95:.7)))continue;
-   b.screws.push(sc.length);sc.push({x,y,b:i,type:r()<.5?'screw':r()<.5?'bolt':'nut'})}
-  boards.push(b)}
- while(sc.length%3){const s=sc.pop();boards[s.b].screws.pop()}
- if(sc.length<6||boards.some(b=>!b.screws.length))return gen(n,att+500);
- const T=sc.length/3,C=Math.min(2+Math.floor((e-1)/5),7,T),q=[];
- for(let k=0;k<T;k++)q.push(k<C?k:Math.floor(r()*C));shuf(q);
- const cols=[];q.forEach(c=>cols.push(c,c,c));shuf(cols);sc.forEach((s,i)=>s.c=cols[i]);
- const cov=sc.map(s=>{const a=[];for(let j=s.b+1;j<nb;j++)if(inPoly(s.x,s.y,boards[j].poly))a.push(j);return a});
- return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<12?5:e<30?4:3,tl:Math.round(45+sc.length*(9-Math.min(e,36)*.1))}}
-
-/* ---------- pure game rules (shared by the game and the solver) ---------- */
-const init=LV=>({rem:new Uint8Array(LV.sc.length),park:[],boxes:[0,1,2].map(k=>k<LV.q.length?{c:LV.q[k],n:0,vn:0,k}:null),q:Math.min(3,LV.q.length)});
-const cl=s=>({rem:s.rem.slice(),park:s.park.slice(),boxes:s.boxes.map(b=>b&&{...b}),q:s.q});
-const boxFor=(s,c)=>s.boxes.findIndex(b=>b&&b.c==c&&b.n<3);
-const free=(LV,s,i)=>!s.rem[i]&&LV.cov[i].every(b=>LV.boards[b].screws.every(j=>s.rem[j]));
-function place(LV,s,i,ev,fp){
- const k=boxFor(s,LV.sc[i].c);
- if(k>=0){const b=s.boxes[k];b.n++;const e={i,box:b,hole:b.n-1,fp};ev&&ev.push(e);
-  if(b.n==3){e.done=true;const nc=s.q<LV.q.length?LV.q[s.q++]:null;s.boxes[k]=nc==null?null:{c:nc,n:0,vn:0,k,hide:true};e.nb=s.boxes[k]}}
- else{s.park.push(i);ev&&ev.push({i,park:1})}}
-function step(LV,s,i,ev){
- s.rem[i]=1;place(LV,s,i,ev,0);
- for(let m=1;m;){m=0;for(let k=0;k<s.park.length;k++){const j=s.park[k];if(boxFor(s,LV.sc[j].c)>=0){s.park.splice(k,1);place(LV,s,j,ev,1);m=1;break}}}}
-const canTake=(LV,s,i)=>boxFor(s,LV.sc[i].c)>=0||s.park.length<LV.P;
-function solve(LV,s0){
- let nodes=0;const bad=new Set(),N=LV.sc.length,path=[];
- function dfs(s){
-  if(s.rem.every(Boolean))return true;if(nodes++>6000)return false;
-  const key=s.rem.join('')+'|'+s.park.slice().sort()+'|'+s.boxes.map(b=>b?b.c+''+b.n:'-');if(bad.has(key))return false;
-  const c=[];for(let i=0;i<N;i++)if(free(LV,s,i)&&canTake(LV,s,i))c.push(i);
-  c.sort((a,b)=>(boxFor(s,LV.sc[b].c)>=0)-(boxFor(s,LV.sc[a].c)>=0));
-  for(const i of c){const t=cl(s);step(LV,t,i);path.push(i);if(dfs(t))return true;path.pop()}
-  bad.add(key);return false}
- return dfs(cl(s0||init(LV)))?path:null}
-const cache={};
-function levelFor(n){if(cache[n])return cache[n];let LV;for(let a=0;a<40;a++){LV=gen(n,a);if(LV.sol=solve(LV))break}return cache[n]=LV}
-
-/* ---------- canvas / projection ---------- */
-const cv=$('#c'),ctx=cv.getContext('2d');
-let W,H,dpr,F,CX,CY,TR={},mode='home',L=null,clock=0;
-const proj=(x,y,z)=>{const s=F/(D-(z*COS-y*SIN));return[CX+x*s,CY-(y*COS+z*SIN)*s,s]};
-function layout(){
- dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
- const th=Math.min(230,Math.max(168,H*.27)),top=70,sh=H-th-top,P=L?L.LV.P:5,bw=(W-36-16)/3,bh=Math.min(84,th*.42);
- F=Math.min(W*.97*D/8.6,sh*D/10);CX=W/2;CY=top+sh/2+.9*F/D;
- TR={bw,bh,bx:k=>18+k*(bw+8),by:H-th+12,hr:Math.min(bw*.12,bh*.27),pr:Math.min(22,(W-36)/P*.32),ps:(W-36)/P,ty:H-th};
- TR.py=(TR.by+bh+H)/2-4}
-addEventListener('resize',layout);
-const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
-const path2=p=>{ctx.beginPath();p.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));ctx.closePath()};
-const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
-
-function head(x,y,r,col,type,rot,sq){
- ctx.save();ctx.translate(x,y);
- ctx.fillStyle=shade(col,.5);ctx.beginPath();ctx.ellipse(0,r*(sq<1?.32:.2),r,r*sq,0,0,TAU);ctx.fill();
- ctx.scale(1,sq);ctx.rotate(rot);
- const g=ctx.createRadialGradient(-r*.3,-r*.3,r*.1,0,0,r*1.05);g.addColorStop(0,shade(col,1.4));g.addColorStop(.6,col);g.addColorStop(1,shade(col,.72));
- ctx.fillStyle=g;ctx.strokeStyle=shade(col,.45);ctx.lineWidth=1.5;ctx.beginPath();
- if(type=='screw')ctx.arc(0,0,r,0,TAU);else{for(let k=0;k<6;k++)ctx.lineTo(Math.cos(k/6*TAU)*r*1.08,Math.sin(k/6*TAU)*r*1.08);ctx.closePath()}
- ctx.fill();ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.45)';ctx.lineWidth=Math.max(1.5,r*.17);ctx.lineCap='round';ctx.beginPath();
- if(type=='screw'){ctx.moveTo(-r*.55,0);ctx.lineTo(r*.55,0);ctx.moveTo(0,-r*.55);ctx.lineTo(0,r*.55);ctx.stroke()}
- else if(type=='nut'){ctx.fillStyle='rgba(20,8,40,.8)';ctx.arc(0,0,r*.46,0,TAU);ctx.fill();ctx.stroke()}
- else{ctx.arc(0,0,r*.55,0,TAU);ctx.stroke()}
- ctx.restore()}
-
-function drawBoard(b){
- const a=b.fall?Math.max(0,1-b.fall*1.1):1;if(a<=0)return;
- const dz=-b.fall*b.fall*26,rot=b.fall*b.dir*.9,ca=Math.cos(rot),sa=Math.sin(rot),n=b.poly.length;
- const tr=([x,y],z)=>{const dx=x-b.cx,dy=y-b.cy;return proj(b.cx+dx*ca-dy*sa,b.cy+dx*sa+dy*ca,z+dz)};
- const top=b.poly.map(p=>tr(p,b.z+b.th)),bot=b.poly.map(p=>tr(p,b.z)),gr=b.poly.map(p=>tr(p,0));
- ctx.globalAlpha=a;
- if(!b.fall){ctx.fillStyle='rgba(10,0,40,.28)';path2(gr.map((p,k)=>[p[0]+4,p[1]+6]));ctx.fill()}
- for(let k=0;k<n;k++){
-  const p=b.poly[k],q=b.poly[(k+1)%n],ex=(q[0]-p[0])*ca-(q[1]-p[1])*sa,ey=(q[0]-p[0])*sa+(q[1])*ca-p[1]*ca;
-  const nx=ey,ny=-ex,len=Math.hypot(nx,ny)||1;if(ny>=0)continue;
-  ctx.fillStyle=shade(b.col,.5+.2*(-nx/len)+.12*(-ny/len));path2([top[k],top[(k+1)%n],bot[(k+1)%n],bot[k]]);ctx.fill()}
- path2(top);
- if(b.mat=='metal'){const xs=top.map(p=>p[0]),ys=top.map(p=>p[1]),g=ctx.createLinearGradient(Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys));g.addColorStop(0,shade(b.col,1.18));g.addColorStop(.5,b.col);g.addColorStop(1,shade(b.col,.8));ctx.fillStyle=g}
- else ctx.fillStyle=b.col;
- ctx.fill();ctx.save();ctx.clip();
- const cg=Math.cos(b.grain),sg=Math.sin(b.grain);
- for(let t=-7;t<=7;t+=b.mat=='metal'?.35:.5){const p1=tr([b.cx-8*cg-t*sg,b.cy-8*sg+t*cg],b.z+b.th),p2=tr([b.cx+8*cg-t*sg,b.cy+8*sg+t*cg],b.z+b.th);
-  ctx.strokeStyle=b.mat=='metal'?'rgba(255,255,255,.12)':(t*2%2?'rgba(90,45,5,.2)':'rgba(90,45,5,.11)');ctx.lineWidth=b.mat=='metal'?1:1.4;ctx.beginPath();ctx.moveTo(p1[0],p1[1]);ctx.lineTo(p2[0],p2[1]);ctx.stroke()}
- ctx.restore();
- path2(top);ctx.strokeStyle=shade(b.col,1.3);ctx.lineWidth=2;ctx.stroke();
- for(const i of b.screws){const s=L.sc[i],p=tr([s.x,s.y],b.z+b.th),rx=.27*p[2];
-  if(s.state){ctx.fillStyle='rgba(25,10,5,.7)';ctx.beginPath();ctx.ellipse(p[0],p[1],rx,rx*COS,0,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.stroke()}
-  else if(!b.fall){drawScrew(s,b)}}
- ctx.globalAlpha=1}
-
-function drawScrew(s,b){
- const zt=b.z+b.th,p0=proj(s.x,s.y,zt),p=proj(s.x,s.y,zt+.12+s.lift),r=.42*p[2];
- let ox=s.shake>0?Math.sin(clock*70)*4*s.shake/.4:0;
- ctx.fillStyle=`rgba(10,0,30,${.3-s.lift*.12})`;ctx.beginPath();ctx.ellipse(p0[0]+ox,p0[1]+2,r*(1+s.lift*.25),r*COS*(1+s.lift*.25),0,0,TAU);ctx.fill();
- if(s.lift>0){const w=.17*p[2];ctx.fillStyle='#c9d1dc';ctx.fillRect(p[0]+ox-w,p[1],w*2,p0[1]-p[1]);ctx.fillStyle='rgba(60,70,90,.55)';for(let y=p[1]+3;y<p0[1];y+=5)ctx.fillRect(p[0]+ox-w,y,w*2,1.8)}
- head(p[0]+ox,p[1],r,COLORS[s.c],s.type,s.rot,COS)}
-
-function drawTray(){
- ctx.fillStyle='rgba(18,10,52,.62)';rr(6,TR.ty,W-12,H-TR.ty-6,22);ctx.fill();
- const list=L.st.boxes.filter(b=>b&&!b.hide).concat(L.pend);
- for(const b of list){
-  let y=TR.by,a=1,sc=1;
-  if(b.leaving){a=Math.max(0,1-b.lt/.45);y+=b.lt*140}else if(b.born!=null){const u=Math.min(1,(clock-b.born)/.28);sc=.6+.4*u*(2-u);a=u}
-  ctx.save();ctx.globalAlpha=a;ctx.translate(TR.bx(b.k)+TR.bw/2,y+TR.bh/2);ctx.scale(sc,sc);ctx.translate(-TR.bw/2,-TR.bh/2);
-  const col=COLORS[b.c];ctx.fillStyle=shade(col,.28);rr(0,0,TR.bw,TR.bh,14);ctx.fill();ctx.lineWidth=3.5;ctx.strokeStyle=b.vn==3?'#fff':col;ctx.stroke();
-  for(let j=0;j<3;j++){const hx=TR.bw*(.22+.28*j),hy=TR.bh*.58;ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(hx,hy,TR.hr,0,TAU);ctx.fill();if(j<b.vn)head(hx,hy,TR.hr*.92,col,'screw',j*1.3,1)}
-  ctx.restore()}
- for(let j=0;j<L.LV.P;j++){const x=18+TR.ps*(j+.5);ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.arc(x,TR.py,TR.pr,0,TAU);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.stroke()}}
-
-function drawGame(){
- L.boards.forEach(drawBoard);
- L.sc.forEach(s=>{if(s.state==1)drawScrew(s,L.boards[s.b])});
- drawTray();
- L.sc.forEach(s=>{if(s.state==2){const u=Math.min(1,Math.max(0,(s.t-.35)/.5));head(s.px,s.py,s.r,COLORS[s.c],s.type,s.rot,COS+(1-COS)*u)}else if(s.state==3)head(s.px,s.py,s.r,COLORS[s.c],s.type,s.rot,1)});
- if(L.hint){const s=L.sc[L.hint.i],b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12),k=1+.25*Math.sin(clock*9);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p[0],p[1],.75*p[2]*k,.75*p[2]*k*COS,0,0,TAU);ctx.stroke()}}
-
-const bgHeads=Array.from({length:14},(_,i)=>({x:Math.random(),y:Math.random(),r:16+Math.random()*34,c:i%7,t:['screw','bolt','nut'][i%3],v:.012+Math.random()*.02,rot:Math.random()*6}));
-function drawBg(dt){ctx.globalAlpha=.4;bgHeads.forEach(h=>{h.y-=h.v*dt;h.rot+=h.v*dt*20;if(h.y<-.1)h.y=1.1;head(h.x*W,h.y*H,h.r,COLORS[h.c],h.t,h.rot,.85)});ctx.globalAlpha=1}
-
-/* ---------- gameplay ---------- */
-function mk(LV){
- return{LV,st:init(LV),sc:LV.sc.map(s=>({...s,state:0,lift:0,rot:Math.random()*6,t:0,shake:0,px:0,py:0,r:10})),boards:LV.boards.map(b=>({...b,free:false,fall:0})),
-  pend:[],time:LV.tl,score:0,combo:0,lastTap:-9,paused:false,over:0,hu:0,hint:null}}
-function startLevel(n){
- ac();musicOn=true;sfx.click();const LV=levelFor(n);L=mk(LV);mode='game';layout();scr(null);modal(null);
- if(n==1)toast('Tap a screw to unscrew it. Fill each box with 3 matching screws!');else if(LV.hard)toast('🔥 Hard level! Plan your spare holes.')}
-function target(s,i){
- if(s.ev.box){const b=s.ev.box,j=s.ev.hole;return{x:TR.bx(b.k)+TR.bw*(.22+.28*j),y:TR.by+TR.bh*.58,r:TR.hr*.92}}
- return{x:18+TR.ps*Math.max(0,L.st.park.indexOf(i)+.5),y:TR.py,r:TR.pr*.85}}
-function arrive(s,i,T){
- const e=s.ev;sfx.drop();
- if(e.box){e.box.vn++;s.state=4;if(e.done){L.score+=200;sfx.box();e.box.leaving=true;e.box.lt=0}}
- else{s.state=3;s.px=T.x;s.py=T.y;s.r=T.r}}
-function upd(s,i,dt){
- if(s.shake>0)s.shake-=dt;
- if(s.state==1){s.t+=dt;s.lift=ease(Math.min(1,s.t/.35))*1.2;s.rot+=dt*18;
-  if(s.t>=.35){const b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12+s.lift);s.x0=p[0];s.y0=p[1];s.r0=.42*p[2];s.state=2}}
- else if(s.state==2){s.t+=dt;s.rot+=dt*10;const u=Math.min(1,(s.t-.35)/.5),T=target(s,i),e=ease(u);
-  s.px=s.x0+(T.x-s.x0)*e;s.py=s.y0+(T.y-s.y0)*e-Math.sin(u*Math.PI)*60;s.r=s.r0+(T.r-s.r0)*e;if(u>=1)arrive(s,i,T)}
- else if(s.state==3){const T=target(s,i),k=Math.min(1,dt*14);s.px+=(T.x-s.px)*k;s.py+=(T.y-s.py)*k}}
-function update(dt){
- if(L.paused)return;
- if(!L.over){L.time-=dt;if(L.time<=0){L.time=0;end(false,"Time's up!")}}
- L.boards.forEach(b=>{if(b.free)b.fall+=dt});
- L.sc.forEach((s,i)=>upd(s,i,dt));
- L.pend.forEach(b=>{if(b.leaving){b.lt+=dt;if(b.lt>.45){b.gone=1;if(b.nx){b.nx.hide=false;b.nx.born=clock}}}});L.pend=L.pend.filter(b=>!b.gone);
- if(L.hint){L.hint.t-=dt;if(L.hint.t<=0)L.hint=null}
- if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}
- const t=Math.ceil(L.time);$('#hTime').textContent='⏱ '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('#hScore').textContent='★ '+L.score;$('#hCoin').textContent='🪙 '+S.coins;$('#hLv').textContent='Level '+L.LV.n}
-const stuck=()=>!L.st.rem.every(Boolean)&&L.st.park.length>=L.LV.P&&!L.sc.some((s,i)=>!s.state&&free(L.LV,L.st,i)&&boxFor(L.st,s.c)>=0);
-function tap(px,py){
- if(mode!='game'||!L||L.over||L.paused)return;ac();
- let best=-1,bd=1e9;
- L.sc.forEach((s,i)=>{if(s.state||!free(L.LV,L.st,i))return;const b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12),d=Math.hypot(p[0]-px,p[1]-py);if(d<Math.max(24,.42*p[2]*1.5)&&d<bd){bd=d;best=i}});
- if(best<0)return;const s=L.sc[best];
- if(!canTake(L.LV,L.st,best)){s.shake=.4;sfx.buzz();toast('Spare holes are full! Match a box first.');return}
- const ev=[];step(L.LV,L.st,best,ev);
- L.combo=clock-L.lastTap<2.5?Math.min(5,L.combo+1):1;L.lastTap=clock;L.score+=50*L.combo;
- if(L.LV.boards[s.b].screws.every(j=>L.st.rem[j]))L.boards[s.b].free=true;
- for(const e of ev){const t=L.sc[e.i];t.ev=e;t.state=e.fp?2:1;t.t=e.fp?.35:0;if(e.fp){t.x0=t.px;t.y0=t.py;t.r0=t.r}if(e.done){L.pend.push(e.box);e.box.nx=e.nb}}
- sfx.unscrew();L.hint=null;
- if(stuck()){L.over=2;const Lc=L;setTimeout(()=>{if(L===Lc)end(false,'No moves left: spare holes are full.')},1100)}}
-function hint(){
- if(!L||L.over||L.paused)return;sfx.click();
- if(L.hu>0){if(S.coins<10){toast('Another hint costs 10 coins');return}S.coins-=10;save()}
- L.hu++;const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
- if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
- L.hint={i,t:3};toast(L.hu==1?'Free hint used. More cost 10 coins.':'Hint: −10 coins')}
-function end(win,why){
- if(!L||L.done)return;L.done=1;musicOn=false;const n=L.LV.n;
- if(win){const ratio=L.time/L.LV.tl,stars=ratio>.5?3:ratio>.25?2:1,bonus=Math.round(L.time)*10,coins=20+stars*10+(n%5==0?50:0);
-  L.score+=bonus;S.coins+=coins;S.stars[n]=Math.max(S.stars[n]||0,stars);S.best[n]=Math.max(S.best[n]||0,L.score);S.unlocked=Math.max(S.unlocked,Math.min(MAXLV,n+1));save();sfx.win();
-  $('#eTitle').textContent=n==MAXLV?'You finished every level!':'Level '+n+' clear!';$('#eStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
-  $('#eInfo').innerHTML='Score '+L.score+' (time bonus '+bonus+')<br>+'+coins+' coins'+(n%5==0?' (chest bonus!)':'')+'<br>Best '+S.best[n];$('#bNext').classList.toggle('hide',n>=MAXLV)}
- else{L.over=2;sfx.lose();$('#eTitle').textContent='Level failed';$('#eStars').textContent='';$('#eInfo').textContent=why;$('#bNext').classList.add('hide')}
- modal('end')}
-
-/* ---------- UI ---------- */
-function scr(id){['home','levels'].forEach(k=>$('#'+k).classList.toggle('hide',k!=id));$('#hud').classList.toggle('hide',id!=null);$('#tools').classList.toggle('hide',id!=null);if(id)mode=id;if(id=='home')refreshHome();if(id=='levels')buildGrid()}
-const modal=id=>['pause','end'].forEach(k=>$('#'+k).classList.toggle('hide',k!=id));
-let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
-function refreshHome(){const done=Object.keys(S.stars).length;$('#hmInfo').textContent='Level '+S.unlocked+' next • '+done+'/'+MAXLV+' cleared • 🪙 '+S.coins;$('#bPlay').textContent=S.unlocked>1?'Continue':'Play'}
-function buildGrid(){
- $('#lvCoins').textContent='🪙 '+S.coins;const g=$('#grid');g.innerHTML='';
- for(let n=1;n<=MAXLV;n++){const b=document.createElement('button');b.className='lv';const st=S.stars[n]||0;
-  b.innerHTML=(n>S.unlocked?'🔒':n)+'<small>'+(n>S.unlocked?'':(n%5==0?'🔥':'')+'★'.repeat(st)+'☆'.repeat(3-st))+'</small>';b.disabled=n>S.unlocked;b.onclick=()=>startLevel(n);g.appendChild(b)}}
-function sndLabel(){$$('.bSnd').forEach(b=>b.textContent=b.classList.contains('ib')?(S.mute?'🔇':'🔊'):(S.mute?'Sound off':'Sound on'))}
-function pause(on){if(!L||mode!='game'||L.done)return;L.paused=on;musicOn=!on;modal(on?'pause':null)}
-$$('.bSnd').forEach(b=>b.onclick=()=>{S.mute=!S.mute;save();ac();if(MG)MG.gain.value=S.mute?0:1;sndLabel();sfx.click()});
-$('#bPlay').onclick=()=>startLevel(Math.min(S.unlocked,MAXLV));
-$('#bLevels').onclick=()=>{ac();sfx.click();scr('levels')};
-$('#bBack').onclick=()=>{sfx.click();scr('home')};
-$('#bPause').onclick=()=>{sfx.click();pause(true)};
-$('#bResume').onclick=()=>{sfx.click();pause(false)};
-$('#bHint').onclick=hint;
-const again=()=>startLevel(L.LV.n);
-$('#bRestart').onclick=again;$('#bRestart2').onclick=again;$('#bRetry').onclick=again;
-$('#bNext').onclick=()=>startLevel(L.LV.n+1);
-const toMenu=()=>{sfx.click();musicOn=false;L=null;modal(null);scr('home')};
-$('#bMenu1').onclick=toMenu;$('#bMenu2').onclick=toMenu;
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)pause(true)});
-addEventListener('keydown',e=>{if(e.key=='p'||e.key=='Escape')pause(!(L&&L.paused));if(e.key=='h')hint()});
-
-let last=0;
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;clock+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
- if(mode=='game'&&L){update(dt);drawGame()}else drawBg(dt)}
-layout();sndLabel();scr('home');requestAnimationFrame(loop);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.SMM={levelFor,solve,gen,startLevel,get L(){return L},MAXLV,screwPos:i=>{const s=L.sc[i],b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12);return[p[0],p[1]]}};
-</script></body></html>
+ box:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.22,'triangle',.13,0,i*.07)),win:()=>[523,659,784,1046,1318].forEach((f,i)=>tone(f,.3,'triangle',.14,0,i*.1)),lose:()=>[33
