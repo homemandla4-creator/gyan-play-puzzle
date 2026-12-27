@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b1533">
 <title>Gyan Play Puzzle</title>
+
+<!-- Google Analytics 4 (GA4) - अपनी असली ID से 'G-XXXXXXXXXX' बदलें -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XXXXXXXXXX');
+</script>
+
 <style>
 :root{--bg:#0b1533;--card:#14224d;--ink:#f3f7ff;--mut:#9fb2e3;--acc:#00e5ff;--pink:#ff4bea;--gold:#ffd23f;--ok:#3ddc84}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -42,10 +52,10 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 #ad-banner{position:fixed;left:0;right:0;bottom:0;height:54px;background:#081026;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);z-index:15;overflow:hidden}
 .modal{position:fixed;inset:0;background:rgba(4,8,24,.86);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
-.mcard{width:100%;max-width:350px;background:#162452;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.mcard{width:100%;max-width:350px;background:#162452;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:90vh;overflow-y:auto}
 .mcard h3{margin:0 0 10px;font-size:18px}
 .inp{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#0c1738;color:#fff;font-size:14px;font-weight:700;margin:8px 0;user-select:text}
-.mbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;background:linear-gradient(135deg,var(--acc),#0088ff);color:#041e36}
+.mbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;background:linear-gradient(135deg,var(--acc),#0088ff);color:#041e36;text-decoration:none;display:block}
 .mbtn.alt{background:#243670;color:#fff}
 .mbtn.gold{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00}
 #wheelWrap{position:relative;width:240px;height:240px;margin:8px auto}
@@ -53,6 +63,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 #ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:24px;z-index:2;filter:drop-shadow(0 2px 4px #000)}
 #toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:#fff;color:#111d42;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80}
 #toast.on{opacity:1}
+.ver-txt{margin-top:10px;font-size:11px;color:var(--mut);font-weight:700}
 </style>
 </head>
 <body>
@@ -72,7 +83,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   <div class="hero">
     <div>
       <h1>Gyan Play Puzzle</h1>
-      <p>4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
+      <p id="heroSub">4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
     </div>
     <button type="button" class="pill btn" id="bSet">⚙️</button>
   </div>
@@ -109,7 +120,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   </div>
 
   <div class="sec">
-    <div class="sec-h"><h2>🏆 लीडरबोर्ड</h2><small id="lbSub" style="font-size:11px;color:var(--mut)">Today</small></div>
+    <div class="sec-h"><h2 id="lbTitle">🏆 लीडरबोर्ड</h2><small id="lbSub" style="font-size:11px;color:var(--mut)">Today</small></div>
     <div class="tabs">
       <button type="button" class="tab on" id="tToday">Today (आज)</button>
       <button type="button" class="tab" id="tAll">All Time (कुल)</button>
@@ -157,13 +168,17 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   </div>
 </div>
 
-<!-- Settings Modal -->
+<!-- Settings Modal (Updated) -->
 <div class="modal" id="mSet">
   <div class="mcard">
-    <h3>⚙️ सेटिंग्स</h3>
+    <h3 id="setHeading">⚙️ सेटिंग्स</h3>
+    <button type="button" class="mbtn alt" id="sLang">🌐 भाषा: हिंदी (HI)</button>
     <button type="button" class="mbtn alt" id="sSnd">🔊 आवाज़: ON</button>
     <button type="button" class="mbtn alt" id="sVib">📳 वाइब्रेशन: ON</button>
-    <button type="button" class="mbtn alt" onclick="closeM('mSet')">बंद करें</button>
+    <a class="mbtn alt" href="https://sites.google.com/view/gyanmanch-privacy-policy" target="_blank">🔒 Privacy Policy</a>
+    <a class="mbtn alt" href="mailto:homemandla4@gmail.com">📧 Support / मदद</a>
+    <button type="button" class="mbtn gold" onclick="closeM('mSet')">बंद करें</button>
+    <div class="ver-txt">App Version: v1.0</div>
   </div>
 </div>
 
@@ -176,6 +191,7 @@ let lbMode = 'today';
 let tempPhoto = '';
 let wheelDeg = 0;
 let spinning = false;
+let sessionStartMs = Date.now();
 
 const WHEEL_ITEMS = [
   { label: '5 🪙', col: '#ff4f8b', type: 'pts', val: 5 },
@@ -203,6 +219,38 @@ function setAv(el, name, photo) {
   }
 }
 
+function getFreeSpins() {
+  const s = GyanCore.getState();
+  return Number(s.freeSpins || 0);
+}
+
+function updateSpinButtonText() {
+  const extra = getFreeSpins();
+  const canDaily = GyanCore.canSpinToday();
+  if (canDaily) {
+    $('#bDoSpin').textContent = extra > 0
+      ? 'घुमाएँ (Daily + ' + extra + ' Free Spin)'
+      : 'घुमाएँ (1 मुफ़्त/दिन)';
+  } else if (extra > 0) {
+    $('#bDoSpin').textContent = 'घुमाएँ (Bonus Free Spin: ' + extra + ')';
+  } else {
+    $('#bDoSpin').textContent = 'आज का स्पिन हो चुका है!';
+  }
+}
+
+function applyLanguage(lang) {
+  const isEn = lang === 'en';
+  $('#heroSub').textContent = isEn ? '4 fun puzzle games in one app' : '4 मज़ेदार पज़ल गेम्स एक ही ऐप में';
+  $('#lbTitle').textContent = isEn ? '🏆 Leaderboard' : '🏆 लीडरबोर्ड';
+  $('#tToday').textContent = isEn ? 'Today' : 'Today (आज)';
+  $('#tAll').textContent = isEn ? 'All Time' : 'All Time (कुल)';
+  $('#setHeading').textContent = isEn ? '⚙️ Settings' : '⚙️ सेटिंग्स';
+  $('#sLang').textContent = isEn ? '🌐 Language: English (EN)' : '🌐 भाषा: हिंदी (HI)';
+  const s = GyanCore.getState();
+  $('#sSnd').textContent = (isEn ? '🔊 Sound: ' : '🔊 आवाज़: ') + (s.settings.sound !== false ? 'ON' : 'OFF');
+  $('#sVib').textContent = (isEn ? '📳 Vibration: ' : '📳 वाइब्रेशन: ') + (s.settings.vibration !== false ? 'ON' : 'OFF');
+}
+
 function renderUI() {
   const s = GyanCore.getState();
   $('#uName').textContent = s.playerName || s.playerId;
@@ -214,30 +262,38 @@ function renderUI() {
   $('#lvColor').textContent = 'Level ' + (s.levels.color || 1);
   $('#lvScrew').textContent = 'Level ' + (s.levels.screw || 1);
   $('#lvLayer').textContent = 'Level ' + (s.levels.layer || 1);
-  $('#sSnd').textContent = '🔊 आवाज़: ' + (s.settings.sound !== false ? 'ON' : 'OFF');
-  $('#sVib').textContent = '📳 वाइब्रेशन: ' + (s.settings.vibration !== false ? 'ON' : 'OFF');
+  applyLanguage(s.settings.lang || 'hi');
+  updateSpinButtonText();
   renderLeaderboard();
 }
 
 function renderLeaderboard() {
   const s = GyanCore.getState();
   const rem = GyanCore.getRemoteData();
-  const list = Array.isArray(rem.leaderboard) ? rem.leaderboard.slice() : [];
+  const list = Array.isArray(rem.leaderboard) ? rem.leaderboard.map(r => Object.assign({}, r)) : [];
   const key = lbMode === 'today' ? 'today' : 'all';
   $('#lbSub').textContent = lbMode === 'today' ? 'सिर्फ़ आज के पॉइंट्स' : 'शुरू से कुल पॉइंट्स';
+
+  const myToday = Number(s.todayPoints || 0);
+  const myAll = Number(s.points || 0);
 
   let hasMe = false;
   list.forEach(r => {
     if (r.id === s.playerId) {
       r.name = s.playerName || r.name;
-      r.today = s.todayPoints;
-      r.all = s.points;
+      r.today = myToday;
+      r.all = myAll;
       hasMe = true;
+    } else {
+      r.today = Number(r.today || 0);
+      r.all = Number(r.all || 0);
     }
   });
   if (!hasMe) {
-    list.push({ id: s.playerId, name: s.playerName || s.playerId, today: s.todayPoints, all: s.points });
+    list.push({ id: s.playerId, name: s.playerName || s.playerId, today: myToday, all: myAll });
   }
+
+  // Always sort strictly High -> Low so rank drops immediately when points decrease
   list.sort((a, b) => (Number(b[key]) || 0) - (Number(a[key]) || 0));
 
   const box = $('#lbList');
@@ -295,10 +351,26 @@ function shareInvite() {
   const appUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/?ref=' + encodeURIComponent(myId);
   const text = '🎮 Gyan Play Puzzle – 4 मज़ेदार पज़ल गेम्स एक ही ऐप में!\n\n' +
                '👉 यहाँ से डाउनलोड करें / खेलें:\n' + appUrl + '\n\n' +
-               'मेरी रेफरल ID: ' + myId;
+               'मेरी रेफरल ID: ' + myId + '\n' +
+               '(जुड़ने पर 50 🪙 + 1 Free Spin!)';
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 मिलेंगे।');
+  toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 + 1 Free Spin मिलेंगे।');
 }
+
+// 10-minute lightweight heartbeat for Google Sheet (zero lag)
+function sendHeartbeat(isLeaving) {
+  const now = Date.now();
+  const mins = Math.max(0, Math.round((now - sessionStartMs) / 60000));
+  if (mins === 0 && !isLeaving) return;
+  sessionStartMs = now;
+  if (typeof GyanCore.sendHeartbeat === 'function') {
+    GyanCore.sendHeartbeat(mins);
+  }
+}
+setInterval(() => sendHeartbeat(false), 10 * 60 * 1000); // हर 10 मिनट में
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') sendHeartbeat(true);
+});
 
 // Events
 $('#sHint').onclick = () => GyanCore.showRewardModal('hint', () => renderUI());
@@ -308,10 +380,13 @@ $('#bDaily').onclick = () => {
   toast(amt > 0 ? 'Daily Gift: +' + amt + ' 🪙!' : 'आज का गिफ़्ट ले चुके हैं!');
   renderUI();
 };
-$('#bSpin').onclick = () => { drawWheel(); openM('mSpin'); };
+$('#bSpin').onclick = () => { drawWheel(); updateSpinButtonText(); openM('mSpin'); };
 $('#bDoSpin').onclick = () => {
   if (spinning) return;
-  if (!GyanCore.canSpinToday()) { toast('आज का स्पिन हो चुका है!'); return; }
+  const canDaily = GyanCore.canSpinToday();
+  const extra = getFreeSpins();
+  if (!canDaily && extra <= 0) { toast('आज का स्पिन हो चुका है!'); return; }
+
   spinning = true;
   const idx = Math.floor(Math.random() * WHEEL_ITEMS.length);
   const seg = 360 / WHEEL_ITEMS.length;
@@ -322,7 +397,16 @@ $('#bDoSpin').onclick = () => {
     if (it.type === 'pts') GyanCore.addPoints(it.val);
     if (it.type === 'hint') GyanCore.addHints(it.val);
     if (it.type === 'life') GyanCore.addLives(it.val);
-    GyanCore.markSpunToday();
+
+    if (canDaily) {
+      GyanCore.markSpunToday();
+    } else if (typeof GyanCore.useFreeSpin === 'function') {
+      GyanCore.useFreeSpin();
+    } else {
+      const st = GyanCore.getState();
+      st.freeSpins = Math.max(0, Number(st.freeSpins || 0) - 1);
+    }
+
     spinning = false;
     toast('बधाई! आपको मिला ' + it.label);
     renderUI();
@@ -360,6 +444,12 @@ $('#pSave').onclick = () => {
 
 // Settings
 $('#bSet').onclick = () => openM('mSet');
+$('#sLang').onclick = () => {
+  const s = GyanCore.getState();
+  const next = (s.settings.lang === 'en') ? 'hi' : 'en';
+  GyanCore.saveSettings({ lang: next });
+  renderUI();
+};
 $('#sSnd').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ sound: s.settings.sound === false }); renderUI(); };
 $('#sVib').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ vibration: s.settings.vibration === false }); renderUI(); };
 
