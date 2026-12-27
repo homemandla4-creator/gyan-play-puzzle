@@ -272,7 +272,7 @@ function useHintNow(){
 function end(win,why){
  if(!L||L.done)return;L.done=1;musicOn=false;const n=L.LV.n;
  if(win){
-  const coins=30+(n%5==0?50:0);
+  const coins=(n%5===0)?10:6;
   GyanCore.addPoints(coins);
   GyanCore.setLevel('screw',Math.min(MAXLV,n+1));
   syncGyanBar();sfx.win();
