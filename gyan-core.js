@@ -30,6 +30,7 @@ window.GyanCore = (function () {
       todayDate: todayStr(),
       hints: 3,
       lives: 3,
+      freeSpins: 0,
       dailyDay: 0,
       lastDaily: '',
       lastSpinDate: '',
@@ -78,6 +79,7 @@ window.GyanCore = (function () {
         s.todayDate = todayStr();
         saveState(s);
       }
+      if (typeof s.freeSpins !== 'number') s.freeSpins = 0;
       return s;
     } catch (e) {
       return defaultState();
@@ -99,12 +101,20 @@ window.GyanCore = (function () {
   async function syncFromSheet() {
     if (!navigator.onLine) return getRemoteData();
     try {
-      const res = await fetch(API_URL + '?t=' + Date.now());
+      const s = getState();
+      const res = await fetch(API_URL + '?id=' + encodeURIComponent(s.playerId) + '&t=' + Date.now());
       const data = await res.json();
       if (data && data.config) {
         data.config.Hint_Cost = 100;
         data.config.Life_Cost = 200;
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
+
+        // Agar sheet se referral bonus free spins aaye hon to unhe local state mein sync karein
+        if (typeof data.myFreeSpins === 'number' && data.myFreeSpins > s.freeSpins) {
+          s.freeSpins = data.myFreeSpins;
+          saveState(s);
+        }
+
         // Agar referral ID save hai to pehli sync par score + refBy bhejein
         if (localStorage.getItem(REF_KEY)) pushScore();
         return data;
@@ -123,11 +133,34 @@ window.GyanCore = (function () {
         mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          action: 'score',
           id: s.playerId,
           name: s.playerName || s.playerId,
           today: s.todayPoints,
           all: s.points,
+          freeSpins: s.freeSpins || 0,
           refBy: refBy
+        })
+      });
+    } catch (e) {}
+  }
+
+  // 10-minute lightweight heartbeat for Google Sheet (zero lag)
+  async function sendHeartbeat(playMinutes) {
+    if (!navigator.onLine) return;
+    const s = getState();
+    try {
+      await fetch(API_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'heartbeat',
+          id: s.playerId,
+          name: s.playerName || s.playerId,
+          playMinutes: Number(playMinutes) || 0,
+          today: s.todayPoints,
+          all: s.points
         })
       });
     } catch (e) {}
@@ -145,6 +178,7 @@ window.GyanCore = (function () {
     const s = getState();
     if (s.points < n) return false;
     s.points -= n;
+    s.todayPoints = Math.max(0, s.todayPoints - n);
     saveState(s);
     pushScore();
     return true;
@@ -175,6 +209,22 @@ window.GyanCore = (function () {
     if (s.lives <= 0) return false;
     s.lives -= 1;
     saveState(s);
+    return true;
+  }
+
+  function addFreeSpins(n) {
+    const s = getState();
+    s.freeSpins = Math.max(0, (s.freeSpins || 0) + n);
+    saveState(s);
+    pushScore();
+  }
+
+  function useFreeSpin() {
+    const s = getState();
+    if ((s.freeSpins || 0) <= 0) return false;
+    s.freeSpins -= 1;
+    saveState(s);
+    pushScore();
     return true;
   }
 
@@ -293,8 +343,8 @@ window.GyanCore = (function () {
 
   return {
     getState, saveState, saveProfile, getRemoteData, syncFromSheet, pushScore,
-    addPoints, spendPoints, addHints, useHint, addLives, useLife,
-    saveSettings, claimDailyReward, canSpinToday, markSpunToday, setLevel,
-    showRewardModal
+    sendHeartbeat, addPoints, spendPoints, addHints, useHint, addLives, useLife,
+    addFreeSpins, useFreeSpin, saveSettings, claimDailyReward, canSpinToday,
+    markSpunToday, setLevel, showRewardModal
   };
 })();
