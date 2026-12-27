@@ -1,7 +1,19 @@
 window.GyanCore = (function () {
   const KEY = 'gyan_play_puzzle_v1';
   const CFG_KEY = 'gyan_play_puzzle_cfg_v1';
+  const REF_KEY = 'gyan_play_puzzle_ref_by';
   const API_URL = 'https://script.google.com/macros/s/AKfycbwnG_whtbiwNLWPhJ5_BZKkQFrqwxLTbJfSyYdWMjR3fFVC1RG--p2AsYnR7gIvYXkK/exec';
+
+  // URL se ?ref=GP-XXXX pakad kar save karein
+  (function captureRef() {
+    try {
+      const p = new URLSearchParams(location.search);
+      const ref = (p.get('ref') || '').trim();
+      if (ref && !localStorage.getItem(REF_KEY)) {
+        localStorage.setItem(REF_KEY, ref);
+      }
+    } catch (e) {}
+  })();
 
   function todayStr() {
     return new Date().toISOString().slice(0, 10);
@@ -61,7 +73,6 @@ window.GyanCore = (function () {
     try {
       const raw = localStorage.getItem(KEY);
       const s = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
-      // Din badalne par sirf Today points reset honge, All Time wahi rahega
       if (s.todayDate !== todayStr()) {
         s.todayPoints = 0;
         s.todayDate = todayStr();
@@ -94,6 +105,8 @@ window.GyanCore = (function () {
         data.config.Hint_Cost = 100;
         data.config.Life_Cost = 200;
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
+        // Agar referral ID save hai to pehli sync par score + refBy bhejein
+        if (localStorage.getItem(REF_KEY)) pushScore();
         return data;
       }
     } catch (e) {}
@@ -103,6 +116,7 @@ window.GyanCore = (function () {
   async function pushScore() {
     if (!navigator.onLine) return;
     const s = getState();
+    const refBy = localStorage.getItem(REF_KEY) || '';
     try {
       await fetch(API_URL, {
         method: 'POST',
@@ -112,7 +126,8 @@ window.GyanCore = (function () {
           id: s.playerId,
           name: s.playerName || s.playerId,
           today: s.todayPoints,
-          all: s.points
+          all: s.points,
+          refBy: refBy
         })
       });
     } catch (e) {}
