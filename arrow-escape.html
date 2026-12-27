@@ -135,7 +135,6 @@ let G=null;
 function screen(...c){G=null;app.replaceChildren(...c);syncGyanBar()}
 function theme(){const h=THEMES[S.theme];document.documentElement.style.setProperty('--bg',h[0]);document.documentElement.style.setProperty('--card',h[1])}
 
-// Top bar ke 💡 Hint symbol par tap karne se Hint chalega
 $('#g-hint').onclick=()=>{
   if(!G||G.end)return;
   if(GyanCore.useHint()){
@@ -157,9 +156,8 @@ function play(level,salt=0){
  let g;do g=generate(level,salt++);while(!verify(g));
  const need=g.list.length+g.list.filter(p=>p.ice).length;
  const cv=document.createElement('canvas'),info=el('p','');
- // Neeche ke Undo, Naya aur Hint buttons hata diye gaye hain
  screen(info,cv);
- G={level,n:g.n,sp:g.sp,list:g.list,total:g.list.length,fly:[],dots:[],used:0,hinted:null,
+ G={level,n:g.n,sp:g.sp,list:g.list,total:g.list.length,fly:[],dots:[],used:0,hinted:null,lastBlocked:null,
   moves:g.f<0&&level>100&&level%3==0?need+5:null,time:g.f<0&&level>300&&level%10==0?30+need*3:null,freeze:0,info,cv,msg:''};
  syncGyanBar();hud();
  cv.onpointerdown=e=>{if(G.end)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*G.n-.5,y=(e.clientY-r.top)/r.height*G.n-.5;
@@ -176,7 +174,7 @@ function hud(){if(!G)return;G.info.textContent=G.msg||['➤ '+G.list.length+'/'+
 function blast(k){const [a,b]=k.split(',').map(Number),u=G.cv.width/G.n;delete G.sp[k];if(G.moves!=null)G.moves--;
  const dist=p=>Math.min(...p.cells.map(c=>Math.hypot(c[0]-a,c[1]-b)));
  const gone=[...G.list].sort((p,q)=>dist(p)-dist(q)).slice(0,5+G.level%4);
- G.list=G.list.filter(p=>!gone.includes(p));G.hinted=null;
+ G.list=G.list.filter(p=>!gone.includes(p));G.hinted=null;G.lastBlocked=null;
  gone.forEach(p=>p.cells.forEach(c=>{for(let i=0;i<3;i++)G.dots.push({x:(c[0]+.5)*u,y:(c[1]+.5)*u,vx:(Math.random()-.5)*u*.25,vy:(Math.random()-.5)*u*.25,life:1,c:i?'#ffb020':p.color})}));
  [90,70,55].forEach((f,i)=>setTimeout(()=>beep(f,.4,.2),i*60));hud();
  if(!G.list.length)finish(true);else if(G.moves!=null&&G.moves<=0)finish(false,18)}
@@ -184,19 +182,25 @@ function hint(){G.hinted=G.list.find(p=>canGo(p,G))}
 function tap(p){
  if(G.moves!=null)G.moves--;
  if(p.spin&&!canGo(p,G)){const h=p.cells[0];for(let i=0;i<3;i++){p.d=(p.d+1)%4;const a=h[0]-D[p.d][0],b=h[1]-D[p.d][1];
-   if(a>=0&&b>=0&&a<G.n&&b<G.n&&!G.sp[a+','+b]&&!G.list.some(q=>q!==p&&q.cells.some(c=>c[0]==a&&c[1]==b))){p.cells=[h,[a,b]];break}p.cells=[h]}beep(600)}
+   if(a>=0&&b>=0&&a<G.n&&b<G.n&&!G.sp[a+','+b]&&!G.list.some(q=>q!==p&&q.cells.some(c=>c[0]==a&&c[1]==b))){p.cells=[h,[a,b]];break}p.cells=[h]}G.lastBlocked=null;beep(600)}
  else if(!canGo(p,G)){
-  // Teer takrane (blocked hone) par turant 1 Life kam hogi
-  G.used++;p.shake=performance.now();beep(130,.2);
-  const hadLife=GyanCore.useLife();
-  syncGyanBar();
-  if(!hadLife || GyanCore.getState().lives<=0){
-    GyanCore.showRewardModal('life', () => syncGyanBar());
+  if(G.lastBlocked !== p){
+    G.lastBlocked = p;
+    G.used++;
+    const hadLife=GyanCore.useLife();
+    syncGyanBar();
+    if(!hadLife || GyanCore.getState().lives<=0){
+      GyanCore.showRewardModal('life', () => syncGyanBar());
+    } else {
+      toast(p.lock&&G.total-G.list.length<p.lock?'🔒 '+(p.lock-G.total+G.list.length):t(24));
+    }
   } else {
-    toast(p.lock&&G.total-G.list.length<p.lock?'🔒 '+(p.lock-G.total+G.list.length):t(24));
+    toast('यह तीर पहले से ब्लॉक है');
   }
+  p.shake=performance.now();beep(130,.2);
  }
  else{
+  G.lastBlocked = null;
   if(p.ice){p.ice=0;beep(900,.1)}
   else{p.path=route(p,G).path;let gone=[p];if(p.bomb)gone.push(...G.list.filter(q=>q!==p&&q.cells.some(a=>p.cells.some(b=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])==1))));
    G.list=G.list.filter(q=>!gone.includes(q));gone.forEach(q=>G.fly.push({p:q,at:performance.now()}));
@@ -216,7 +220,7 @@ function finish(win,why){
     return;
   }
   const stars=me.used==0?3:me.used<4?2:1;
-  const reward=10*stars;
+  const reward=stars===3?10:stars===2?7:5;
   GyanCore.addPoints(reward);
   const nextLv=Math.min(TOTAL,me.level+1);
   GyanCore.setLevel('arrow',nextLv);
