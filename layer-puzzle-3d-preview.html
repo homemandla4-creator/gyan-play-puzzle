@@ -196,7 +196,7 @@ function drawGame(G){
 function startLevel(n){ac();n=clamp(n,1,MAXLV);Gm=mk(n);layoutGame();$('#win').classList.add('hide');syncGyanBar()}
 function checkWin(G){const ok=G.sp.swap?G.perm.every((v,i)=>v==i&&!G.flip[v]):G.pieces.every(p=>p.placed);if(ok)winGame(G)}
 function winGame(G){
- G.over=1;sfx.win();vib([60,40,120]);const sp=G.sp,stars=3,coins=15+sp.tier*5;
+ G.over=1;sfx.win();vib([60,40,120]);const sp=G.sp,stars=3,coins=Math.min(10,5+sp.tier);
  GyanCore.addPoints(coins);
  GyanCore.setLevel('layer',Math.min(MAXLV,G.n+1));
  syncGyanBar();
