@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1533">
 <title>Gyan Play Puzzle</title>
 
-<!-- Google Analytics 4 (GA4) - अपनी असली ID से 'G-XXXXXXXXXX' बदलें -->
+<!-- Google Analytics 4 (GA4) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-P66XW3GF3C"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -452,6 +452,19 @@ $('#sLang').onclick = () => {
 };
 $('#sSnd').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ sound: s.settings.sound === false }); renderUI(); };
 $('#sVib').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ vibration: s.settings.vibration === false }); renderUI(); };
+
+// One-time fix to swap corrupted localStorage todayPoints & points
+if (!localStorage.getItem('gyan_swapped_fix_v1')) {
+  const st = GyanCore.getState();
+  if (st.todayPoints > st.points) {
+    const tmp = st.points;
+    st.points = st.todayPoints;
+    st.todayPoints = tmp;
+    GyanCore.saveState(st);
+    GyanCore.pushScore();
+  }
+  localStorage.setItem('gyan_swapped_fix_v1', '1');
+}
 
 renderUI();
 GyanCore.syncFromSheet().then(() => renderUI());
