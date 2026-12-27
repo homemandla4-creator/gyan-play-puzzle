@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gyan-puzzle-cache-v9';
+const CACHE_NAME = 'gyan-puzzle-cache-v10';
 const ASSETS = [
   './',
   './index.html',
