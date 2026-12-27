@@ -1,5 +1,5 @@
 const CACHE_NAME = 'gyan-puzzle-cache-v4';
-const FILES = [
+const ASSETS = [
   './',
   './index.html',
   './gyan-core.js',
@@ -10,8 +10,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(FILES)));
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
 });
 
 self.addEventListener('activate', (e) => {
@@ -20,12 +21,16 @@ self.addEventListener('activate', (e) => {
       Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
+  self.clients.claim();
 });
 
 self.addEventListener('fetch', (e) => {
-  if (e.request.url.includes('script.google.com')) return;
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+  if (e.request.method !== 'GET') return;
+  e.respondWith(
+    caches.match(e.request).then((res) => res || fetch(e.request))
+  );
 });
+
 self.addEventListener('message', (e) => {
   if (e.data && e.data.action === 'skipWaiting') {
     self.skipWaiting();
