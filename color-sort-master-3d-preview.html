@@ -188,7 +188,7 @@ function endMove(){
 }
 function winGame(){
  G.over=1;G.wt=clock;sfx.win();vib([60,40,60,40,150]);
- const LV=G.LV,par=LV.par,m=G.moves,stars=m<=par*1.3+2?3:m<=par*1.9+4?2:1,coins=10+LV.tier*5+stars*5;
+ const LV=G.LV,par=LV.par,m=G.moves,stars=m<=par*1.3+2?3:m<=par*1.9+4?2:1,coins=stars===3?10:stars===2?7:5;
  GyanCore.addPoints(coins);
  GyanCore.setLevel('color',G.n+1);
  syncGyanBar();
