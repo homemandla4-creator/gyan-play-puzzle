@@ -291,15 +291,13 @@ function drawWheel() {
 }
 
 function shareInvite() {
-  const bonus = Number(GyanCore.getRemoteData().config.Invite_Bonus) || 50;
-  const appUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/';
+  const myId = GyanCore.getState().playerId;
+  const appUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/?ref=' + encodeURIComponent(myId);
   const text = '🎮 Gyan Play Puzzle – 4 मज़ेदार पज़ल गेम्स एक ही ऐप में!\n\n' +
                '👉 यहाँ से डाउनलोड करें / खेलें:\n' + appUrl + '\n\n' +
-               'मेरी रेफरल ID: ' + GyanCore.getState().playerId;
+               'मेरी रेफरल ID: ' + myId;
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  GyanCore.addPoints(bonus);
-  toast('Invite Bonus +' + bonus + ' 🪙!');
-  renderUI();
+  toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 मिलेंगे।');
 }
 
 // Events
