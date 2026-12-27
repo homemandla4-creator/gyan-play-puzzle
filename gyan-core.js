@@ -40,7 +40,7 @@ window.GyanCore = (function () {
       leaderboard: [],
       adConfig: {
         Adsterra_Banner: { status: 'ON', code: '' },
-        Adsterra_Rewarded: { status: 'ON', code: '' }
+        Adsterra_Rewarded: { status: 'ON', code: 'https://araplhn.org/4/c915a80df7dda7ef03d326dd6ef26414' }
       }
     };
   }
@@ -61,7 +61,7 @@ window.GyanCore = (function () {
     try {
       const raw = localStorage.getItem(KEY);
       const s = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
-      // दिन बदलने पर सिर्फ Today पॉइंट्स रीसेट होंगे, All Time वही रहेगा
+      // Din badalne par sirf Today points reset honge, All Time wahi rahega
       if (s.todayDate !== todayStr()) {
         s.todayPoints = 0;
         s.todayDate = todayStr();
@@ -201,7 +201,7 @@ window.GyanCore = (function () {
     saveState(s);
   }
 
-  // Common 15 sec Rewarded Ad / Buy Popup (Hint = 100, Life = 200)
+  // 15 sec Rewarded Ad Popup (App ke andar hi automatic band hoga)
   function showRewardModal(type, onDone) {
     const old = document.getElementById('gyan-ad-modal');
     if (old) old.remove();
@@ -210,19 +210,21 @@ window.GyanCore = (function () {
     const cost = type === 'hint' ? 100 : 200;
     const label = type === 'hint' ? '💡 Hint' : '❤️ Life';
     const adObj = rem.adConfig && rem.adConfig.Adsterra_Rewarded;
-    const adLink = adObj && adObj.code && adObj.code.startsWith('http') ? adObj.code : '';
+    const adLink = (adObj && adObj.code && adObj.code.startsWith('http'))
+      ? adObj.code
+      : 'https://araplhn.org/4/c915a80df7dda7ef03d326dd6ef26414';
     const adOn = !adObj || adObj.status === 'ON';
 
     const wrap = document.createElement('div');
     wrap.id = 'gyan-ad-modal';
-    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,8,24,.88);display:flex;align-items:center;justify-content:center;padding:18px;font-family:system-ui,sans-serif;';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(5,8,24,.92);display:flex;align-items:center;justify-content:center;padding:14px;font-family:system-ui,sans-serif;';
     wrap.innerHTML = `
-      <div style="width:100%;max-width:340px;background:#162044;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:20px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6);">
-        <h3 style="margin:0 0 8px;font-size:20px;">${label} खत्म!</h3>
-        <p id="g-ad-msg" style="margin:0 0 14px;font-size:13px;color:#b8c7f5;">+1 ${label} लेने के लिए Ad देखें या Points उपयोग करें।</p>
-        ${adOn ? `<button id="g-ad-watch" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">🎬 Ad देखें (15 sec) → +1 ${label}</button>` : ''}
+      <div id="g-ad-box" style="width:100%;max-width:360px;background:#162044;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6);">
+        <h3 style="margin:0 0 8px;font-size:20px;">${label} khatam!</h3>
+        <p id="g-ad-msg" style="margin:0 0 14px;font-size:13px;color:#b8c7f5;">+1 ${label} lene ke liye 15 sec ka Ad dekhein ya Points use karein.</p>
+        ${adOn ? `<button id="g-ad-watch" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">🎬 Ad dekhein (15 sec) → +1 ${label}</button>` : ''}
         <button id="g-ad-buy" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#00e5ff,#0088ff);color:#041e36;cursor:pointer;margin-bottom:8px;">🪙 ${cost} Points → +1 ${label}</button>
-        <button id="g-ad-close" style="width:100%;border:0;border-radius:14px;padding:10px;font-size:13px;font-weight:700;background:#243366;color:#dbe6ff;cursor:pointer;">बंद करें</button>
+        <button id="g-ad-close" style="width:100%;border:0;border-radius:14px;padding:10px;font-size:13px;font-weight:700;background:#243366;color:#dbe6ff;cursor:pointer;">Band karein</button>
       </div>
     `;
     document.body.appendChild(wrap);
@@ -237,22 +239,32 @@ window.GyanCore = (function () {
         close();
         if (onDone) onDone(true);
       } else {
-        wrap.querySelector('#g-ad-msg').textContent = cost + ' Points कम हैं! Ad देखें।';
+        wrap.querySelector('#g-ad-msg').textContent = cost + ' Points kam hain! Ad dekhein.';
       }
     };
 
     const wBtn = wrap.querySelector('#g-ad-watch');
     if (wBtn) {
       wBtn.onclick = () => {
-        if (adLink) window.open(adLink, '_blank');
-        wBtn.disabled = true;
-        wBtn.style.opacity = '0.7';
+        const box = wrap.querySelector('#g-ad-box');
         let left = 15;
-        wBtn.textContent = `⏳ Ad चल रहा है... ${left}s`;
+        box.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:13px;font-weight:800;color:#ffd23f;">⏳ Ad chal raha hai: <b id="g-sec">${left}</b>s</span>
+            <button id="g-ad-cancel" style="border:0;background:#243366;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✕</button>
+          </div>
+          <div style="width:100%;height:340px;background:#fff;border-radius:12px;overflow:hidden;">
+            <iframe src="${adLink}" style="width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+          </div>
+          <p style="margin:8px 0 0;font-size:11px;color:#b8c7f5;">15 second baad Ad apne aap band hokar +1 ${label} mil jayega</p>
+        `;
+        box.querySelector('#g-ad-cancel').onclick = close;
+
         timer = setInterval(() => {
           left--;
+          const secEl = document.getElementById('g-sec');
           if (left > 0) {
-            wBtn.textContent = `⏳ Ad चल रहा है... ${left}s`;
+            if (secEl) secEl.textContent = left;
           } else {
             clearInterval(timer);
             if (type === 'hint') addHints(1); else addLives(1);
