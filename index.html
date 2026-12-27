@@ -1,509 +1,371 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="hi">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-  <meta name="theme-color" content="#0b1026">
-  <title>Gyan Play Puzzle</title>
-  <style>
-    :root {
-      --bg: #0b1026;
-      --card: #162044;
-      --card2: #1f2d5e;
-      --accent: #00e5ff;
-      --pink: #ff4bea;
-      --gold: #ffd23f;
-      --green: #3ddc84;
-      --ink: #f4f7ff;
-      --muted: #9eb0e0;
-    }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, sans-serif; }
-    body { display: flex; flex-direction: column; max-width: 520px; margin: 0 auto; height: 100%; overflow: hidden; }
-    .top-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
-      background: rgba(11, 16, 38, 0.95); border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .profile { display: flex; align-items: center; gap: 8px; }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--pink));
-      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800;
-    }
-    .pid { font-size: 13px; font-weight: 700; color: var(--ink); }
-    .net { font-size: 11px; color: var(--green); display: flex; align-items: center; gap: 4px; }
-    .net.off { color: #ff6b6b; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-    .top-right { display: flex; align-items: center; gap: 6px; }
-    .pill {
-      background: var(--card); border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 999px; padding: 6px 11px; font-size: 13px; font-weight: 800;
-      display: flex; align-items: center; gap: 4px;
-    }
-    .icon-btn {
-      width: 36px; height: 36px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.14);
-      background: var(--card); color: var(--ink); font-size: 18px; cursor: pointer;
-    }
-    main { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 84px; }
-    .power-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .power-card {
-      background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px;
-      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between;
-    }
-    .p-left { display: flex; align-items: center; gap: 8px; }
-    .p-icon { font-size: 24px; }
-    .p-val { font-size: 18px; font-weight: 800; line-height: 1; }
-    .p-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
-    .buy-btn {
-      background: linear-gradient(135deg, var(--gold), #ff9f1c); color: #2b1a00;
-      border: 0; border-radius: 10px; padding: 6px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
-    }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .game-card {
-      border: 0; border-radius: 22px; padding: 20px 12px 16px; color: #fff;
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-      cursor: pointer; position: relative; overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.35); transition: transform .12s;
-    }
-    .game-card:active { transform: scale(0.96); }
-    .g-arrow { background: linear-gradient(145deg, #06326b, #0097b2); border: 2px solid #00e5ff; }
-    .g-color { background: linear-gradient(145deg, #3c166b, #b82d8d); border: 2px solid #ff7ac8; }
-    .g-screw { background: linear-gradient(145deg, #4b2f0b, #b87314); border: 2px solid #ffd23f; }
-    .g-layer { background: linear-gradient(145deg, #0c4d3e, #1a936f); border: 2px solid #5ef2b6; }
-    .g-emoji { font-size: 46px; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.4)); }
-    .g-title { font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
-    .g-lv {
-      position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.45);
-      border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700;
-    }
-    .ad-box {
-      background: var(--card); border: 1px dashed rgba(255,255,255,0.22); border-radius: 14px;
-      min-height: 54px; display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: var(--muted); overflow: hidden;
-    }
-    .lb-card { background: var(--card); border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 12px; }
-    .lb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .lb-head h3 { margin: 0; font-size: 15px; }
-    .tabs { display: flex; gap: 6px; }
-    .tab {
-      border: 0; border-radius: 9px; padding: 5px 10px; font-size: 12px; font-weight: 700;
-      background: var(--card2); color: var(--muted); cursor: pointer;
-    }
-    .tab.on { background: var(--accent); color: #062138; }
-    .lb-row {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 7px 10px; border-radius: 10px; font-size: 13px; margin-bottom: 4px;
-      background: rgba(255,255,255,0.03);
-    }
-    .lb-row.me { background: rgba(0,229,255,0.14); border: 1px solid var(--accent); font-weight: 800; }
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 520px;
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-      padding: 8px 8px calc(env(safe-area-inset-bottom, 0px) + 8px);
-      background: rgba(11, 16, 38, 0.96); border-top: 1px solid rgba(255,255,255,0.1);
-    }
-    .nav-btn {
-      background: transparent; border: 0; color: var(--muted); font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; padding: 4px 0;
-    }
-    .nav-btn.on { color: var(--accent); }
-    .nav-btn span { font-size: 22px; }
-    .spin-ico {
-      display: inline-block; width: 28px; height: 28px; border-radius: 50%;
-      background: conic-gradient(#ff4b5c, #ffd23f, #3ddc84, #00e5ff, #b04dff, #ff4b5c);
-      box-shadow: 0 0 10px rgba(255,210,63,0.6); border: 2px solid #fff;
-    }
-    .modal-bg {
-      position: fixed; inset: 0; background: rgba(5,8,22,0.82); display: none;
-      align-items: center; justify-content: center; padding: 16px; z-index: 50;
-    }
-    .modal-bg.on { display: flex; }
-    .modal {
-      width: 100%; max-width: 380px; background: var(--card); border: 1px solid rgba(255,255,255,0.16);
-      border-radius: 24px; padding: 18px; text-align: center;
-    }
-    .modal h2 { margin: 0 0 12px; font-size: 20px; }
-    .daily-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
-    .d-box { background: var(--card2); border-radius: 12px; padding: 8px 4px; font-size: 11px; }
-    .d-box b { display: block; font-size: 15px; color: var(--gold); margin-top: 2px; }
-    .d-box.done { opacity: 0.45; }
-    .d-box.cur { border: 2px solid var(--gold); }
-    .m-btn {
-      width: 100%; border: 0; border-radius: 14px; padding: 12px; font-size: 15px; font-weight: 800;
-      background: linear-gradient(135deg, var(--accent), #0088ff); color: #041e36; cursor: pointer; margin-top: 6px;
-    }
-    .m-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .m-btn.sec { background: var(--card2); color: var(--ink); }
-    .wheel-wrap { position: relative; width: 220px; height: 220px; margin: 10px auto 14px; }
-    .wheel {
-      width: 100%; height: 100%; border-radius: 50%; border: 5px solid #fff;
-      background: conic-gradient(#ff4b5c 0 60deg, #ffd23f 60deg 120deg, #3ddc84 120deg 180deg, #00e5ff 180deg 240deg, #b04dff 240deg 300deg, #ff7ac8 300deg 360deg);
-      transition: transform 3.4s cubic-bezier(.17,.67,.12,.99);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .pointer {
-      position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
-      width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent;
-      border-top: 20px solid #fff; z-index: 2;
-    }
-    .set-row {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card2); padding: 11px 14px; border-radius: 12px; margin-bottom: 8px; font-size: 14px;
-    }
-    .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
-      background: #fff; color: #0b1026; padding: 8px 16px; border-radius: 999px;
-      font-size: 13px; font-weight: 800; display: none; z-index: 90;
-    }
-    .toast.on { display: block; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1533">
+<title>Gyan Play Puzzle</title>
+<style>
+:root{--bg:#0b1533;--card:#14224d;--ink:#f3f7ff;--mut:#9fb2e3;--acc:#00e5ff;--pink:#ff4bea;--gold:#ffd23f;--ok:#3ddc84}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:rgba(11,21,51,.96);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.12);padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prof-btn{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 10px 4px 4px;color:#fff;cursor:pointer;font-weight:700;font-size:12px}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--pink));display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;gap:5px}
+.pill{background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap;color:#fff}
+.pill.btn{cursor:pointer;border-color:var(--gold)}
+main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:flex;flex-direction:column;gap:12px}
+.hero{background:linear-gradient(135deg,#1d2e6b,#3c1d70);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero h1{margin:0;font-size:19px}
+.hero p{margin:3px 0 0;font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gcard{text-decoration:none;color:#fff;background:var(--card);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.gcard:active{transform:scale(.97)}
+.gico{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.gcard b{font-size:14px}
+.gcard small{font-size:11px;color:var(--mut);font-weight:700}
+.sec{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px}
+.sec-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-h h2{margin:0;font-size:15px}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{border:0;border-radius:14px;padding:11px 6px;font:inherit;font-size:12px;font-weight:800;color:#fff;background:#1e326e;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.act span{font-size:20px}
+.act.gold{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{flex:1;border:1px solid rgba(255,255,255,.16);background:#0f1b40;color:var(--mut);padding:7px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+.tab.on{background:var(--acc);color:#041e36;border-color:var(--acc)}
+.lrow{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:5px;font-size:12px;font-weight:700}
+.lrow.me{border:1px solid var(--gold);background:rgba(255,210,63,.12)}
+#ad-banner{position:fixed;left:0;right:0;bottom:0;height:54px;background:#081026;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);z-index:15}
+.modal{position:fixed;inset:0;background:rgba(4,8,24,.86);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.mcard{width:100%;max-width:350px;background:#162452;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.mcard h3{margin:0 0 10px;font-size:18px}
+.inp{width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:#0c1738;color:#fff;font-size:14px;font-weight:700;margin:8px 0;user-select:text}
+.mbtn{width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:800;cursor:pointer;margin-top:6px;background:linear-gradient(135deg,var(--acc),#0088ff);color:#041e36}
+.mbtn.alt{background:#243670;color:#fff}
+.mbtn.gold{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00}
+#wheelWrap{position:relative;width:240px;height:240px;margin:8px auto}
+#wheelCv{width:240px;height:240px;border-radius:50%;transition:transform 3.6s cubic-bezier(.15,.85,.15,1);box-shadow:0 0 0 4px #ffd23f,0 10px 30px rgba(0,0,0,.45)}
+#ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:24px;z-index:2;filter:drop-shadow(0 2px 4px #000)}
+#toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:#fff;color:#111d42;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+#toast.on{opacity:1}
+</style>
 </head>
 <body>
-
-<div class="top-bar">
-  <div class="profile">
-    <div class="avatar">🧠</div>
-    <div>
-      <div class="pid" id="pidTxt">GP-1001</div>
-      <div class="net" id="netTxt"><span class="dot"></span><span>Online</span></div>
-    </div>
+<header>
+  <button type="button" class="prof-btn" id="bProf">
+    <div class="avatar" id="uAv">P</div>
+    <span id="uName">Player</span>
+  </button>
+  <div class="stats">
+    <span class="pill" id="sPts">🪙 0</span>
+    <button type="button" class="pill btn" id="sHint">💡 0</button>
+    <button type="button" class="pill btn" id="sLife">❤️ 0</button>
   </div>
-  <div class="top-right">
-    <div class="pill">🪙 <span id="ptsTxt">150</span></div>
-    <button class="icon-btn" id="btnSettings" aria-label="Settings">⚙️</button>
-  </div>
-</div>
+</header>
 
 <main>
-  <div class="power-row">
-    <div class="power-card">
-      <div class="p-left">
-        <div class="p-icon">💡</div>
-        <div>
-          <div class="p-val" id="hintTxt">3</div>
-          <div class="p-sub">Hint</div>
-        </div>
-      </div>
-      <button class="buy-btn" id="buyHint">+1 (100)</button>
+  <div class="hero">
+    <div>
+      <h1>Gyan Play Puzzle</h1>
+      <p>4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
     </div>
-    <div class="power-card">
-      <div class="p-left">
-        <div class="p-icon">❤️</div>
-        <div>
-          <div class="p-val" id="lifeTxt">3</div>
-          <div class="p-sub" id="lifeTimer">Full</div>
-        </div>
-      </div>
-      <button class="buy-btn" id="buyLife">+1 (100)</button>
-    </div>
+    <button type="button" class="pill btn" id="bSet">⚙️</button>
   </div>
 
   <div class="grid">
-    <button class="game-card g-arrow" onclick="openGame('arrow-escape.html')">
-      <span class="g-lv" id="lvArrow">Lv 1</span>
-      <div class="g-emoji">↗️</div>
-      <div class="g-title">Arrow Escape</div>
-    </button>
-    <button class="game-card g-color" onclick="openGame('color-sort-master-3d-preview.html')">
-      <span class="g-lv" id="lvColor">Lv 1</span>
-      <div class="g-emoji">🧪</div>
-      <div class="g-title">Color Sort 3D</div>
-    </button>
-    <button class="game-card g-screw" onclick="openGame('screw-master-mania-preview.html')">
-      <span class="g-lv" id="lvScrew">Lv 1</span>
-      <div class="g-emoji">🔩</div>
-      <div class="g-title">Screw Master</div>
-    </button>
-    <button class="game-card g-layer" onclick="openGame('layer-puzzle-3d-preview.html')">
-      <span class="g-lv" id="lvLayer">Lv 1</span>
-      <div class="g-emoji">🧩</div>
-      <div class="g-title">Layer Puzzle</div>
-    </button>
+    <a class="gcard" href="arrow-escape.html">
+      <div class="gico" style="background:linear-gradient(135deg,#00e5ff,#0066ff)">➤</div>
+      <b>Arrow Escape</b>
+      <small id="lvArrow">Level 1</small>
+    </a>
+    <a class="gcard" href="color-sort-master-3d-preview.html">
+      <div class="gico" style="background:linear-gradient(135deg,#ff4fa0,#7b2ff7)">🧪</div>
+      <b>Color Sort 3D</b>
+      <small id="lvColor">Level 1</small>
+    </a>
+    <a class="gcard" href="screw-master-mania-preview.html">
+      <div class="gico" style="background:linear-gradient(135deg,#ffd23f,#ff7a00)">🔩</div>
+      <b>Screw Master</b>
+      <small id="lvScrew">Level 1</small>
+    </a>
+    <a class="gcard" href="layer-puzzle-3d-preview.html">
+      <div class="gico" style="background:linear-gradient(135deg,#3ddc84,#009975)">🧩</div>
+      <b>Layer Puzzle 3D</b>
+      <small id="lvLayer">Level 1</small>
+    </a>
   </div>
 
-  <div class="ad-box" id="adBanner">Adsterra Banner</div>
+  <div class="sec">
+    <div class="actions">
+      <button type="button" class="act gold" id="bDaily"><span>🎁</span>Daily Gift</button>
+      <button type="button" class="act" id="bSpin"><span>🎡</span>Daily Spin</button>
+      <button type="button" class="act" id="bInvite"><span>📲</span>Invite</button>
+    </div>
+  </div>
 
-  <div class="lb-card">
-    <div class="lb-head">
-      <h3>🏆 Leaderboard</h3>
-      <div class="tabs">
-        <button class="tab on" id="tabToday" onclick="setLbTab('today')">Today</button>
-        <button class="tab" id="tabAll" onclick="setLbTab('all')">All Time</button>
-      </div>
+  <div class="sec">
+    <div class="sec-h"><h2>🏆 लीडरबोर्ड</h2><small id="lbSub" style="font-size:11px;color:var(--mut)">Today</small></div>
+    <div class="tabs">
+      <button type="button" class="tab on" id="tToday">Today (आज)</button>
+      <button type="button" class="tab" id="tAll">All Time (कुल)</button>
     </div>
     <div id="lbList"></div>
   </div>
 </main>
 
-<nav class="bottom-nav">
-  <button class="nav-btn on" onclick="closeModals()"><span>🏠</span>Home</button>
-  <button class="nav-btn" onclick="openDaily()"><span>🎁</span>Daily</button>
-  <button class="nav-btn" onclick="openSpin()"><i class="spin-ico"></i>Spin</button>
-  <button class="nav-btn" onclick="shareInvite()"><span>📲</span>Invite</button>
-</nav>
+<div id="ad-banner">Adsterra Banner (वेबसाइट अप्रूव होने के बाद लाइव होगा)</div>
 
-<!-- Daily Modal -->
-<div class="modal-bg" id="mDaily">
-  <div class="modal">
-    <h2>🎁 Daily Reward</h2>
-    <div class="daily-grid" id="dailyGrid"></div>
-    <button class="m-btn" id="btnClaimDaily" onclick="claimDaily()">Claim</button>
-    <button class="m-btn sec" onclick="closeModals()">Close</button>
+<!-- Profile Modal -->
+<div class="modal" id="mProf">
+  <div class="mcard">
+    <h3>👤 प्रोफ़ाइल एडिट करें</h3>
+    <div class="avatar" id="pAvBig" style="width:76px;height:76px;margin:0 auto 8px;font-size:30px">P</div>
+    <input type="file" id="pFile" accept="image/*" style="display:none">
+    <button type="button" class="mbtn alt" id="pPick">📷 फ़ोटो बदलें</button>
+    <input type="text" class="inp" id="pNameInp" placeholder="अपना नाम लिखें" maxlength="24">
+    <button type="button" class="mbtn gold" id="pSave">सेव करें</button>
+    <button type="button" class="mbtn alt" onclick="closeM('mProf')">बंद करें</button>
   </div>
 </div>
 
 <!-- Spin Modal -->
-<div class="modal-bg" id="mSpin">
-  <div class="modal">
-    <h2>🎡 Daily Spin</h2>
-    <div class="wheel-wrap">
-      <div class="pointer"></div>
-      <div class="wheel" id="wheelEl"></div>
+<div class="modal" id="mSpin">
+  <div class="mcard">
+    <h3>🎡 Daily Spin</h3>
+    <div id="wheelWrap">
+      <div id="ptr">🔻</div>
+      <canvas id="wheelCv" width="320" height="320"></canvas>
     </div>
-    <p id="spinMsg" style="font-size:13px;color:var(--gold);margin:0 0 8px;"></p>
-    <button class="m-btn" id="btnDoSpin" onclick="doSpin()">Spin Now</button>
-    <button class="m-btn sec" onclick="closeModals()">Close</button>
+    <button type="button" class="mbtn gold" id="bDoSpin">घुमाएँ (1 मुफ़्त/दिन)</button>
+    <button type="button" class="mbtn alt" onclick="closeM('mSpin')">बंद करें</button>
   </div>
 </div>
 
 <!-- Settings Modal -->
-<div class="modal-bg" id="mSettings">
-  <div class="modal">
-    <h2>⚙️ Settings</h2>
-    <div class="set-row"><span>Sound</span><button class="tab on" id="stSound" onclick="toggleSet('sound')">ON</button></div>
-    <div class="set-row"><span>Music</span><button class="tab on" id="stMusic" onclick="toggleSet('music')">ON</button></div>
-    <div class="set-row"><span>Vibration</span><button class="tab on" id="stVib" onclick="toggleSet('vibration')">ON</button></div>
-    <div class="set-row"><span>Language</span><button class="tab on" id="stLang" onclick="toggleLang()">हिन्दी</button></div>
-    <button class="m-btn sec" onclick="closeModals()">Close</button>
+<div class="modal" id="mSet">
+  <div class="mcard">
+    <h3>⚙️ सेटिंग्स</h3>
+    <button type="button" class="mbtn alt" id="sSnd">🔊 आवाज़: ON</button>
+    <button type="button" class="mbtn alt" id="sVib">📳 वाइब्रेशन: ON</button>
+    <button type="button" class="mbtn alt" onclick="closeM('mSet')">बंद करें</button>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="toast"></div>
 
 <script src="gyan-core.js"></script>
 <script>
-  let lbMode = 'today';
-  let spinning = false;
-  let curRot = 0;
+const $ = s => document.querySelector(s);
+let lbMode = 'today';
+let tempPhoto = '';
+let wheelDeg = 0;
+let spinning = false;
 
-  function toast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.classList.add('on');
-    clearTimeout(window._tt);
-    window._tt = setTimeout(() => t.classList.remove('on'), 2200);
+const WHEEL_ITEMS = [
+  { label: '5 🪙', col: '#ff4f8b', type: 'pts', val: 5 },
+  { label: '10 🪙', col: '#3d8bff', type: 'pts', val: 10 },
+  { label: '1 💡', col: '#ffd23f', type: 'hint', val: 1 },
+  { label: '15 🪙', col: '#3ddc84', type: 'pts', val: 15 },
+  { label: '1 ❤️', col: '#ff5c45', type: 'life', val: 1 },
+  { label: '25 🪙', col: '#a04dff', type: 'pts', val: 25 }
+];
+
+function toast(m) {
+  const t = $('#toast');
+  t.textContent = m;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2200);
+}
+function openM(id) { $('#' + id).classList.add('on'); }
+function closeM(id) { $('#' + id).classList.remove('on'); }
+
+function setAv(el, name, photo) {
+  if (photo) {
+    el.innerHTML = '<img src="' + photo + '" alt="avatar">';
+  } else {
+    el.textContent = (name || 'P').trim().charAt(0).toUpperCase();
   }
+}
 
-  function openGame(url) {
-    location.href = url;
-  }
+function renderUI() {
+  const s = GyanCore.getState();
+  $('#uName').textContent = s.playerName || s.playerId;
+  setAv($('#uAv'), s.playerName || s.playerId, s.playerPhoto);
+  $('#sPts').textContent = '🪙 ' + s.points;
+  $('#sHint').textContent = '💡 ' + s.hints;
+  $('#sLife').textContent = '❤️ ' + s.lives;
+  $('#lvArrow').textContent = 'Level ' + (s.levels.arrow || 1);
+  $('#lvColor').textContent = 'Level ' + (s.levels.color || 1);
+  $('#lvScrew').textContent = 'Level ' + (s.levels.screw || 1);
+  $('#lvLayer').textContent = 'Level ' + (s.levels.layer || 1);
+  $('#sSnd').textContent = '🔊 आवाज़: ' + (s.settings.sound !== false ? 'ON' : 'OFF');
+  $('#sVib').textContent = '📳 वाइब्रेशन: ' + (s.settings.vibration !== false ? 'ON' : 'OFF');
+  renderLeaderboard();
+}
 
-  function closeModals() {
-    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('on'));
-  }
+function renderLeaderboard() {
+  const s = GyanCore.getState();
+  const rem = GyanCore.getRemoteData();
+  const list = Array.isArray(rem.leaderboard) ? rem.leaderboard.slice() : [];
+  const key = lbMode === 'today' ? 'today' : 'all';
+  $('#lbSub').textContent = lbMode === 'today' ? 'सिर्फ़ आज के पॉइंट्स' : 'शुरू से कुल पॉइंट्स';
 
-  function renderUI() {
-    const s = GyanCore.getState();
-    const rem = GyanCore.getRemoteData();
-    const cfg = rem.config || {};
-
-    document.getElementById('pidTxt').textContent = s.playerId;
-    document.getElementById('ptsTxt').textContent = s.points;
-    document.getElementById('hintTxt').textContent = s.hints;
-    document.getElementById('lifeTxt').textContent = s.lives;
-
-    const hintCost = Number(cfg.Hint_Cost) || 100;
-    const lifeCost = Number(cfg.Life_Cost) || 100;
-    document.getElementById('buyHint').textContent = '+1 (' + hintCost + ')';
-    document.getElementById('buyLife').textContent = '+1 (' + lifeCost + ')';
-
-    document.getElementById('lvArrow').textContent = 'Lv ' + (s.levels.arrow || 1);
-    document.getElementById('lvColor').textContent = 'Lv ' + (s.levels.color || 1);
-    document.getElementById('lvScrew').textContent = 'Lv ' + (s.levels.screw || 1);
-    document.getElementById('lvLayer').textContent = 'Lv ' + (s.levels.layer || 1);
-
-    const online = navigator.onLine;
-    const netEl = document.getElementById('netTxt');
-    netEl.className = 'net' + (online ? '' : ' off');
-    netEl.lastElementChild.textContent = online ? 'Online' : 'Offline';
-
-    const adEl = document.getElementById('adBanner');
-    const bAd = rem.adConfig && rem.adConfig.Adsterra_Banner;
-    if (online && (!bAd || bAd.status === 'ON')) {
-      adEl.style.display = 'flex';
-    } else {
-      adEl.style.display = 'none';
+  let hasMe = false;
+  list.forEach(r => {
+    if (r.id === s.playerId) {
+      r.name = s.playerName || r.name;
+      r.today = s.todayPoints;
+      r.all = s.points;
+      hasMe = true;
     }
-
-    renderLeaderboard(s, rem.leaderboard || []);
-    updateLifeTimer();
-    updateSpinStatus();
+  });
+  if (!hasMe) {
+    list.push({ id: s.playerId, name: s.playerName || s.playerId, today: s.todayPoints, all: s.points });
   }
+  list.sort((a, b) => (Number(b[key]) || 0) - (Number(a[key]) || 0));
 
-  function renderLeaderboard(s, list) {
-    const rows = list.slice();
-    const meIdx = rows.findIndex(r => r.id === s.playerId);
-    const meObj = { id: s.playerId, today: s.todayPoints, all: s.points };
-    if (meIdx >= 0) rows[meIdx] = meObj;
-    else rows.push(meObj);
+  const box = $('#lbList');
+  box.innerHTML = '';
+  list.slice(0, 10).forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'lrow' + (r.id === s.playerId ? ' me' : '');
+    const nm = (r.name || r.id || 'Player');
+    row.innerHTML = '<span>#' + (i + 1) + ' ' + nm + '</span><span>🪙 ' + (Number(r[key]) || 0) + '</span>';
+    box.appendChild(row);
+  });
+}
 
-    rows.sort((a, b) => lbMode === 'today' ? b.today - a.today : b.all - a.all);
-    const top = rows.slice(0, 5);
-    const box = document.getElementById('lbList');
-    box.innerHTML = top.map((r, i) => `
-      <div class="lb-row ${r.id === s.playerId ? 'me' : ''}">
-        <span>#${i + 1} ${r.id}</span>
-        <span>${lbMode === 'today' ? r.today : r.all} pts</span>
-      </div>
-    `).join('');
-  }
+function drawWheel() {
+  const cv = $('#wheelCv');
+  const ctx = cv.getContext('2d');
+  const cx = 160, cy = 160, r = 156;
+  const step = (Math.PI * 2) / WHEEL_ITEMS.length;
+  ctx.clearRect(0, 0, 320, 320);
 
-  function setLbTab(m) {
-    lbMode = m;
-    document.getElementById('tabToday').classList.toggle('on', m === 'today');
-    document.getElementById('tabAll').classList.toggle('on', m === 'all');
-    renderUI();
-  }
+  WHEEL_ITEMS.forEach((it, i) => {
+    const a0 = i * step - Math.PI / 2;
+    const a1 = a0 + step;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = it.col;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
 
-  function updateLifeTimer() {
-    const s = GyanCore.getState();
-    const el = document.getElementById('lifeTimer');
-    if (s.lives >= 3) { el.textContent = 'Full'; return; }
-    const refillMs = (Number(GyanCore.getRemoteData().config.Life_Refill_Minutes) || 15) * 60000;
-    const left = Math.max(0, refillMs - (Date.now() - (s.lastLifeTime || Date.now())));
-    const m = Math.floor(left / 60000);
-    const sec = Math.floor((left % 60000) / 1000);
-    el.textContent = `${m}:${String(sec).padStart(2, '0')}`;
-  }
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a0 + step / 2);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 20px system-ui, sans-serif';
+    ctx.fillText(it.label, r - 20, 7);
+    ctx.restore();
+  });
 
-  document.getElementById('buyHint').onclick = () => {
-    const cost = Number(GyanCore.getRemoteData().config.Hint_Cost) || 100;
-    if (GyanCore.spendPoints(cost)) { GyanCore.addHints(1); toast('+1 Hint'); renderUI(); }
-    else toast('Not enough points');
-  };
+  ctx.beginPath();
+  ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+  ctx.fillStyle = '#0b1533';
+  ctx.fill();
+  ctx.strokeStyle = '#ffd23f';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+}
 
-  document.getElementById('buyLife').onclick = () => {
-    const cost = Number(GyanCore.getRemoteData().config.Life_Cost) || 100;
-    if (GyanCore.spendPoints(cost)) { GyanCore.addLives(1); toast('+1 Life'); renderUI(); }
-    else toast('Not enough points');
-  };
+function shareInvite() {
+  const bonus = Number(GyanCore.getRemoteData().config.Invite_Bonus) || 50;
+  const appUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/';
+  const text = '🎮 Gyan Play Puzzle – 4 मज़ेदार पज़ल गेम्स एक ही ऐप में!\n\n' +
+               '👉 यहाँ से डाउनलोड करें / खेलें:\n' + appUrl + '\n\n' +
+               'मेरी रेफरल ID: ' + GyanCore.getState().playerId;
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+  GyanCore.addPoints(bonus);
+  toast('Invite Bonus +' + bonus + ' 🪙!');
+  renderUI();
+}
 
-  function openDaily() {
-    const s = GyanCore.getState();
-    const cfg = GyanCore.getRemoteData().config;
-    const today = new Date().toISOString().slice(0, 10);
-    const claimed = s.lastDaily === today;
-    const grid = document.getElementById('dailyGrid');
-    grid.innerHTML = '';
-    for (let i = 1; i <= 7; i++) {
-      const val = Number(cfg['Day' + i + '_Reward']) || [10,20,30,40,50,75,100][i-1];
-      const cls = (i - 1 < s.dailyDay) ? 'done' : (i - 1 === s.dailyDay && !claimed ? 'cur' : '');
-      grid.innerHTML += `<div class="d-box ${cls}">Day ${i}<b>+${val}</b></div>`;
-    }
-    const btn = document.getElementById('btnClaimDaily');
-    btn.disabled = claimed;
-    btn.textContent = claimed ? 'Claimed Today' : 'Claim Reward';
-    document.getElementById('mDaily').classList.add('on');
-  }
-
-  function claimDaily() {
-    const got = GyanCore.claimDailyReward();
-    if (got > 0) { toast('+' + got + ' Points!'); renderUI(); openDaily(); }
-  }
-
-  function getMidnightCountdown() {
-    const now = new Date();
-    const mid = new Date(now);
-    mid.setHours(24, 0, 0, 0);
-    const diff = Math.max(0, mid - now);
-    const h = Math.floor(diff / 3600000);
-    const m = Math.floor((diff % 3600000) / 60000);
-    const s = Math.floor((diff % 60000) / 1000);
-    return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
-  }
-
-  function updateSpinStatus() {
-    const can = GyanCore.canSpinToday();
-    const btn = document.getElementById('btnDoSpin');
-    const msg = document.getElementById('spinMsg');
-    if (can) {
-      btn.disabled = false;
-      btn.textContent = 'Spin Now';
-      msg.textContent = '1 Free Spin Ready!';
-    } else {
-      btn.disabled = true;
-      btn.textContent = 'Locked until 12:00 AM';
-      msg.textContent = 'Next spin in ' + getMidnightCountdown();
-    }
-  }
-
-  function openSpin() {
-    updateSpinStatus();
-    document.getElementById('mSpin').classList.add('on');
-  }
-
-  function doSpin() {
-    if (spinning || !GyanCore.canSpinToday()) return;
-    spinning = true;
-    const raw = String(GyanCore.getRemoteData().config.Spin_Rewards || '10,25,50,100,1Hint,1Life');
-    const prizes = raw.split(',').map(x => x.trim()).filter(Boolean);
-    const idx = Math.floor(Math.random() * prizes.length);
-    const prize = prizes[idx];
-    curRot += 1440 + Math.floor(Math.random() * 360);
-    document.getElementById('wheelEl').style.transform = `rotate(${curRot}deg)`;
+// Events
+$('#sHint').onclick = () => GyanCore.showRewardModal('hint', () => renderUI());
+$('#sLife').onclick = () => GyanCore.showRewardModal('life', () => renderUI());
+$('#bDaily').onclick = () => {
+  const amt = GyanCore.claimDailyReward();
+  toast(amt > 0 ? 'Daily Gift: +' + amt + ' 🪙!' : 'आज का गिफ़्ट ले चुके हैं!');
+  renderUI();
+};
+$('#bSpin').onclick = () => { drawWheel(); openM('mSpin'); };
+$('#bDoSpin').onclick = () => {
+  if (spinning) return;
+  if (!GyanCore.canSpinToday()) { toast('आज का स्पिन हो चुका है!'); return; }
+  spinning = true;
+  const idx = Math.floor(Math.random() * WHEEL_ITEMS.length);
+  const seg = 360 / WHEEL_ITEMS.length;
+  wheelDeg += 360 * 5 + (360 - (idx * seg + seg / 2));
+  $('#wheelCv').style.transform = 'rotate(' + wheelDeg + 'deg)';
+  setTimeout(() => {
+    const it = WHEEL_ITEMS[idx];
+    if (it.type === 'pts') GyanCore.addPoints(it.val);
+    if (it.type === 'hint') GyanCore.addHints(it.val);
+    if (it.type === 'life') GyanCore.addLives(it.val);
     GyanCore.markSpunToday();
-    document.getElementById('btnDoSpin').disabled = true;
-    setTimeout(() => {
-      spinning = false;
-      if (prize.toLowerCase().includes('hint')) { GyanCore.addHints(1); toast('Won +1 Hint!'); }
-      else if (prize.toLowerCase().includes('life')) { GyanCore.addLives(1); toast('Won +1 Life!'); }
-      else { const pts = parseInt(prize, 10) || 25; GyanCore.addPoints(pts); toast('Won +' + pts + ' Points!'); }
-      renderUI();
-    }, 3500);
-  }
-
-  function shareInvite() {
-    const bonus = Number(GyanCore.getRemoteData().config.Invite_Bonus) || 50;
-    const text = 'Gyan Play Puzzle - Play 4 puzzle games in 1 app! Use my ID: ' + GyanCore.getState().playerId;
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-    GyanCore.addPoints(bonus);
-    toast('Invite Bonus +' + bonus + ' Points!');
+    spinning = false;
+    toast('बधाई! आपको मिला ' + it.label);
     renderUI();
-  }
+  }, 3700);
+};
+$('#bInvite').onclick = shareInvite;
+$('#tToday').onclick = () => { lbMode = 'today'; $('#tToday').classList.add('on'); $('#tAll').classList.remove('on'); renderLeaderboard(); };
+$('#tAll').onclick = () => { lbMode = 'all'; $('#tAll').classList.add('on'); $('#tToday').classList.remove('on'); renderLeaderboard(); };
 
-  document.getElementById('btnSettings').onclick = () => {
-    const st = GyanCore.getState().settings;
-    document.getElementById('stSound').textContent = st.sound ? 'ON' : 'OFF';
-    document.getElementById('stMusic').textContent = st.music ? 'ON' : 'OFF';
-    document.getElementById('stVib').textContent = st.vibration ? 'ON' : 'OFF';
-    document.getElementById('stLang').textContent = st.lang === 'hi' ? 'हिन्दी' : 'English';
-    document.getElementById('mSettings').classList.add('on');
+// Profile Edit
+$('#bProf').onclick = () => {
+  const s = GyanCore.getState();
+  tempPhoto = s.playerPhoto || '';
+  $('#pNameInp').value = s.playerName || s.playerId;
+  setAv($('#pAvBig'), s.playerName || s.playerId, tempPhoto);
+  openM('mProf');
+};
+$('#pPick').onclick = () => $('#pFile').click();
+$('#pFile').onchange = (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    tempPhoto = reader.result;
+    setAv($('#pAvBig'), $('#pNameInp').value, tempPhoto);
   };
+  reader.readAsDataURL(file);
+};
+$('#pSave').onclick = () => {
+  GyanCore.saveProfile($('#pNameInp').value, tempPhoto);
+  closeM('mProf');
+  toast('प्रोफ़ाइल सेव हो गई!');
+  renderUI();
+};
 
-  function toggleSet(k) {
-    const st = GyanCore.getState().settings;
-    const upd = {}; upd[k] = !st[k];
-    GyanCore.saveSettings(upd);
-    document.getElementById('btnSettings').click();
-  }
+// Settings
+$('#bSet').onclick = () => openM('mSet');
+$('#sSnd').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ sound: s.settings.sound === false }); renderUI(); };
+$('#sVib').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ vibration: s.settings.vibration === false }); renderUI(); };
 
-  function toggleLang() {
-    const st = GyanCore.getState().settings;
-    GyanCore.saveSettings({ lang: st.lang === 'hi' ? 'en' : 'hi' });
-    document.getElementById('btnSettings').click();
-  }
+renderUI();
+GyanCore.syncFromSheet().then(() => renderUI());
 
-  window.addEventListener('online', () => { renderUI(); GyanCore.syncFromSheet().then(renderUI); });
-  window.addEventListener('offline', renderUI);
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+// Auto-Update Banner
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
           const bar = document.createElement('div');
-          bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:76px;z-index:999;background:#ffd23f;color:#2b1a00;padding:10px 14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+          bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:64px;z-index:999;background:#ffd23f;color:#2b1a00;padding:10px 14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)';
           bar.innerHTML = '<span>🎉 नया अपडेट आ गया है!</span><button style="border:0;background:#2b1a00;color:#fff;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer">Update Now</button>';
           bar.querySelector('button').onclick = () => nw.postMessage({ action: 'skipWaiting' });
           document.body.appendChild(bar);
@@ -520,3 +382,6 @@
     }
   });
 }
+</script>
+</body>
+</html>
