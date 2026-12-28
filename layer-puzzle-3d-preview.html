@@ -6,11 +6,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:800;color:#fff;touch-action:manipulation}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hide{display:none!important}
-#gyan-bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,10,65,.94);border-bottom:1px solid rgba(255,255,255,.15)}
+/* Task 10: z-index 50 taaki modal (z-index 30) ke upar bhi ← Home saaf dikhe aur clickable rahe */
+#gyan-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,10,65,.96);border-bottom:1px solid rgba(255,255,255,.15)}
 #gyan-bar a{text-decoration:none;background:rgba(255,255,255,.16);border:1px solid #8cf0ff;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}
 .g-mid{font-size:13px;font-weight:800;color:#8cf0ff;white-space:nowrap}
-.g-stats{display:flex;gap:5px;font-size:11px;font-weight:800}
-.g-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 8px;border-radius:999px;white-space:nowrap;color:#fff;font-size:11px;font-weight:800}
+.g-stats{display:flex;gap:4px;font-size:11px;font-weight:800;align-items:center}
+.g-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 7px;border-radius:999px;white-space:nowrap;color:#fff;font-size:11px;font-weight:800}
 .g-pill.click{cursor:pointer;border-color:#ffd23f}
 .scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center}
 .modal{background:rgba(8,4,40,.75);z-index:30}
@@ -22,8 +23,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
 .btn{width:100%;border:0;border-radius:20px;padding:14px 10px;font:inherit;font-size:17px;color:#fff;cursor:pointer}
 .btn.hero{background:linear-gradient(180deg,#8cf0ff,#37b6ff 55%,#1b7fe0);box-shadow:0 5px 0 #0f4fa0}
 .btn.glass{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#2b1a7a;padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;font-size:13px;z-index:40}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#2b1a7a;padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;font-size:13px;z-index:60}
 #toast.on{opacity:1}
+/* Task 11: Corner 10-Level Spin Badge */
+#spin-fab{position:fixed;right:12px;bottom:14px;z-index:25;background:rgba(20,10,65,.95);border:2px solid #ffd23f;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#spin-fab.ready{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;animation:pulseSpin 1.1s infinite}
+@keyframes pulseSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+/* Task 11: Quick In-Game Settings Modal */
+#set-modal{position:fixed;inset:0;background:rgba(8,4,40,.85);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
+#set-modal.on{display:flex}
+.set-card{width:100%;max-width:300px;background:#2a1a7a;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;text-align:center}
+.set-card h3{margin:0 0 12px;font-size:18px}
+.set-btn{width:100%;border:0;border-radius:12px;padding:11px;font-size:14px;font-weight:800;background:#4332a8;color:#fff;cursor:pointer;margin-top:8px}
+.set-btn.gold{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00}
 </style></head>
 <body>
 <div id="gyan-bar">
@@ -33,9 +45,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
     <span class="g-pill" id="g-pts">🪙 0</span>
     <button type="button" class="g-pill click" id="g-hint" title="Hint">💡 0</button>
     <span class="g-pill" id="g-life">❤️ 0</span>
+    <button type="button" class="g-pill click" id="g-set" title="Settings">⚙️</button>
   </div>
 </div>
 <canvas id="c"></canvas>
+<!-- Task 10: Neeche wala extra Home button hataya (upar header mein Home pehle se hai) -->
 <section id="win" class="scr modal hide">
   <div class="card">
     <h2 id="wTitle">Complete!</h2>
@@ -43,9 +57,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
     <div id="wStars"><i>★</i><i>★</i><i>★</i></div>
     <p id="wInfo"></p>
     <button id="bNext" class="btn hero">Next Picture</button>
-    <button class="btn glass" onclick="location.href='index.html'">← Home</button>
   </div>
 </section>
+
+<!-- Task 11: Corner 10-level Free Spin progress -->
+<button type="button" id="spin-fab">🎡 0/10</button>
+
+<!-- Task 11: In-Game Settings Modal (No Support button) -->
+<div id="set-modal">
+  <div class="set-card">
+    <h3>⚙️ सेटिंग्स</h3>
+    <button type="button" class="set-btn" id="m-snd">🔊 आवाज़: ON</button>
+    <button type="button" class="set-btn" id="m-vib">📳 वाइब्रेशन: ON</button>
+    <button type="button" class="set-btn gold" id="m-close">बंद करें</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 <script src="gyan-core.js"></script>
 <script>'use strict';
@@ -113,15 +140,52 @@ const MAXLV=120;
 let gc=GyanCore.getState();
 let S={unlocked:Math.min(MAXLV,gc.levels.layer||1),sfx:gc.settings.sound!==false,vib:gc.settings.vibration!==false};
 let Gm=null;
+const SPIN_PROG_KEY='gyan_spin_10_progress';
+
+function getSpinProg(){return Number(localStorage.getItem(SPIN_PROG_KEY)||0)}
+function setSpinProg(v){localStorage.setItem(SPIN_PROG_KEY,String(Math.max(0,v)));updateSpinFab()}
+function updateSpinFab(){
+  const p=getSpinProg(),fab=$('#spin-fab');
+  if(!fab)return;
+  if(p>=10){fab.textContent='🎁 1 Spin!';fab.classList.add('ready')}
+  else{fab.textContent='🎡 '+p+'/10';fab.classList.remove('ready')}
+}
+$('#spin-fab').onclick=()=>{
+  const p=getSpinProg();
+  if(p>=10){
+    if(typeof GyanCore.addFreeSpins==='function')GyanCore.addFreeSpins(1);
+    setSpinProg(p-10);
+    toast('🎉 +1 Free Spin मिला! Home पेज पर Daily Spin से घुमाएँ।');
+  } else {
+    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें!');
+  }
+};
+
+function syncSetBtns(){
+  gc=GyanCore.getState();
+  S.sfx=gc.settings.sound!==false;
+  S.vib=gc.settings.vibration!==false;
+  $('#m-snd').textContent='🔊 आवाज़: '+(S.sfx?'ON':'OFF');
+  $('#m-vib').textContent='📳 वाइब्रेशन: '+(S.vib?'ON':'OFF');
+}
+$('#g-set').onclick=()=>{syncSetBtns();$('#set-modal').classList.add('on')};
+$('#m-close').onclick=()=>$('#set-modal').classList.remove('on');
+$('#m-snd').onclick=()=>{gc=GyanCore.getState();GyanCore.saveSettings({sound:gc.settings.sound===false});syncSetBtns()};
+$('#m-vib').onclick=()=>{gc=GyanCore.getState();GyanCore.saveSettings({vibration:gc.settings.vibration===false});syncSetBtns()};
+
 function syncGyanBar(){
   gc=GyanCore.getState();
   S.unlocked=Math.min(MAXLV,gc.levels.layer||1);
+  S.sfx=gc.settings.sound!==false;
+  S.vib=gc.settings.vibration!==false;
   $('#g-lv').textContent='Lv '+(Gm?Gm.n:S.unlocked);
   $('#g-pts').textContent='🪙 '+gc.points;
   $('#g-hint').textContent='💡 '+gc.hints;
   $('#g-life').textContent='❤️ '+gc.lives;
+  updateSpinFab();
 }
 const vib=p=>{if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
 let AC,FX;
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();FX=AC.createGain();FX.connect(AC.destination)}if(AC.state=='suspended')AC.resume()}catch(e){}}
 function tone(f,d,type='sine',v=.12,when=0,slide=0){if(!AC||!S.sfx)return;const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f+slide),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(FX);o.start(t);o.stop(t+d+.05)}
@@ -151,7 +215,7 @@ const cv=$('#c');let ctx=cv.getContext('2d'),W=0,H=0,dpr=1,clock=0;
 const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
 function makePic(id){const c=document.createElement('canvas');c.width=c.height=512;drawPic(c.getContext('2d'),id,512);return c}
 function mk(n){
- const sp=spec(n),pid=picId(n),r=rng(n*131+7),G={n,sp,pid,pic:makePic(pid),preview:0,seam:1,over:0,drag:null,combo:0};
+ const sp=spec(n),pid=picId(n),r=rng(n*131+7),G={n,sp,pid,pic:makePic(pid),preview:0,seam:1,over:0,drag:null,combo:0,wrongTries:0,hintPiece:null,hintTimer:0};
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  if(sp.swap){const k=sp.k;let perm,tries=0;do{perm=shuf([...Array(k).keys()])}while(perm.some((v,i)=>v==i)&&tries++<200);G.perm=perm;G.flip=Array.from({length:k},()=>sp.rot&&r()<.5?1:0);if(sp.rot&&!G.flip.some(x=>x))G.flip[0]=1;
   G.strips=perm.map((id)=>({id,x:W/2,y:H+60,ang:G.flip[id]*Math.PI}))}
@@ -185,6 +249,21 @@ function drawGame(G){
   });
  } else {
   if(G.sp.ghost&&!G.over)G.pieces.forEach(p=>{if(p.placed)return;ctx.save();ctx.translate(G.bx+p.cx*G.bs,G.by+p.cy*G.bs);ctx.scale(G.bs,G.bs);ctx.translate(-p.cx,-p.cy);pPath(p);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2/G.bs;ctx.stroke();ctx.restore()});
+  // Task 2: Hint glow target outline
+  if(G.hintPiece && !G.hintPiece.placed && G.hintTimer > 0){
+    const hp=G.hintPiece;
+    ctx.save();
+    ctx.translate(G.bx+hp.cx*G.bs,G.by+hp.cy*G.bs);
+    ctx.scale(G.bs,G.bs);
+    ctx.translate(-hp.cx,-hp.cy);
+    pPath(hp);
+    ctx.strokeStyle='#ffd23f';
+    ctx.lineWidth=6/G.bs;
+    ctx.shadowColor='#ffd23f';
+    ctx.shadowBlur=18;
+    ctx.stroke();
+    ctx.restore();
+  }
   G.pieces.forEach(p=>{
    const sc=G.bs*p.s;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.ang);ctx.scale(sc,sc);ctx.translate(-p.cx,-p.cy);
    pPath(p);ctx.clip();ctx.drawImage(G.pic,0,0,1,1);ctx.restore();
@@ -199,17 +278,19 @@ function winGame(G){
  G.over=1;sfx.win();vib([60,40,120]);const sp=G.sp,stars=3,coins=Math.min(10,5+sp.tier);
  GyanCore.addPoints(coins);
  GyanCore.setLevel('layer',Math.min(MAXLV,G.n+1));
+ setSpinProg(getSpinProg()+1); // Task 11: +1 progress har level complete par
  syncGyanBar();
  setTimeout(()=>{const wc=$('#wPic').getContext('2d');wc.clearRect(0,0,300,300);wc.drawImage(G.pic,0,0,300,300);
   $('#wTitle').textContent='Level '+G.n+' Complete!';$('#wInfo').textContent='+'+coins+' 🪙';
   $$('#wStars i').forEach((e,i)=>e.classList.toggle('on',i<stars));$('#bNext').classList.toggle('hide',G.n>=MAXLV);$('#win').classList.remove('hide')},700)}
 function update(dt){
  const G=Gm;if(!G)return;if(G.seam>0&&G.over==1)G.seam=Math.max(0,G.seam-dt*2.2);if(G.preview>0)G.preview-=dt;
+ if(G.hintTimer>0){G.hintTimer-=dt;if(G.hintTimer<=0)G.hintPiece=null}
  if(G.sp.swap){const d=G.drag;G.strips.forEach(s=>{const slot=G.perm.indexOf(s.id),c=slotC(G,slot),k=Math.min(1,dt*14);
    if(d&&d.s==s){s.x=d.px-d.ox;s.y=d.py-d.oy}else{s.x+=(c[0]-s.x)*k;s.y+=(c[1]-s.y)*k}s.ang+=(G.flip[s.id]*Math.PI-s.ang)*Math.min(1,dt*14)});
  } else {const d=G.drag;for(const p of G.pieces){p.ang+=(p.rn*Math.PI/2-p.ang)*Math.min(1,dt*16);
-   if(p.drag){p.s+=(1-p.s)*Math.min(1,dt*18);const sc=G.bs*p.s,ca=Math.cos(p.ang),sa=Math.sin(p.ang);p.x=d.px-(ca*d.gu-sa*d.gv)*sc;p.y=d.py-(sa*d.gu+ca*d.gv)*sc}
-   else{const gx=p.placed?p.tx:p.hx,gy=p.placed?p.ty:p.hy,gs=p.placed?1:p.hs,k=Math.min(1,dt*12);p.x+=(gx-p.x)*k;p.y+=(gy-p.y)*k;p.s+=(gs-p.s)*k}}}}
+   if(p.drag&&d&&d.p===p){p.s+=(1-p.s)*Math.min(1,dt*18);const sc=G.bs*p.s,ca=Math.cos(p.ang),sa=Math.sin(p.ang);p.x=d.px-(ca*d.gu-sa*d.gv)*sc;p.y=d.py-(sa*d.gu+ca*d.gv)*sc}
+   else{p.drag=false;const gx=p.placed?p.tx:p.hx,gy=p.placed?p.ty:p.hy,gs=p.placed?1:p.hs,k=Math.min(1,dt*12);p.x+=(gx-p.x)*k;p.y+=(gy-p.y)*k;p.s+=(gs-p.s)*k}}}}
 
 const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!=(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 const hitPiece=(p,x,y)=>{const sc=Gm.bs*p.s,dx=x-p.x,dy=y-p.y,ca=Math.cos(p.ang),sa=Math.sin(p.ang),u=(ca*dx+sa*dy)/sc+p.cx,v=(-sa*dx+ca*dy)/sc+p.cy;return inPoly(u,v,p.poly)};
@@ -218,23 +299,50 @@ cv.addEventListener('pointerdown',e=>{
  if(G.sp.swap){for(const s of G.strips){const h=G.sp.dir=='h',w=h?G.bs:G.bs/G.sp.k,hh=h?G.bs/G.sp.k:G.bs;if(Math.abs(x-s.x)<w/2&&Math.abs(y-s.y)<hh/2){d.s=s;d.ox=x-s.x;d.oy=y-s.y;G.drag=d;sfx.pick();return}}}
  else{for(let i=G.pieces.length-1;i>=0;i--){const p=G.pieces[i];if(p.placed||!hitPiece(p,x,y))continue;const sc=G.bs*p.s,dx=x-p.x,dy=y-p.y,ca=Math.cos(p.ang),sa=Math.sin(p.ang);d.p=p;d.gu=(ca*dx+sa*dy)/sc;d.gv=(-sa*dx+ca*dy)/sc;p.drag=true;G.pieces.push(G.pieces.splice(i,1)[0]);G.drag=d;sfx.pick();return}}});
 addEventListener('pointermove',e=>{const d=Gm&&Gm.drag;if(!d||e.pointerId!=d.id)return;d.px=e.clientX;d.py=e.clientY;if(Math.hypot(d.px-d.x0,d.py-d.y0)>8)d.moved=true});
-addEventListener('pointerup',e=>{
- const G=Gm,d=G&&G.drag;if(!d||e.pointerId!=d.id)return;G.drag=null;const tap=!d.moved&&performance.now()-d.t0<450;
+
+// Task 2: Auto snap-back helper for pointerup and pointercancel
+function releaseDrag(e){
+ const G=Gm,d=G&&G.drag;if(!d||(e&&e.pointerId!=null&&e.pointerId!=d.id))return;
+ G.drag=null;
+ const tap=e&&e.type==='pointerup'&&!d.moved&&performance.now()-d.t0<450;
  if(G.sp.swap){const s=d.s;if(tap){if(G.sp.rot){G.flip[s.id]^=1;sfx.rot();checkWin(G)}return}
   const ax=G.sp.dir=='h'?(d.py-d.oy)-G.by:(d.px-d.ox)-G.bx,b=clamp(Math.floor(ax/(G.bs/G.sp.k)),0,G.sp.k-1),a=G.perm.indexOf(s.id);
   if(a!=b){const o=G.perm[b];G.perm[b]=s.id;G.perm[a]=o;sfx.swap();checkWin(G)}return}
- const p=d.p;p.drag=false;if(tap){if(G.sp.rot){p.rn++;sfx.rot()}return}
- if(Math.hypot(p.x-p.tx,p.y-p.ty)<G.sp.tol*G.bs&&((p.rn%4)+4)%4==0){p.placed=true;G.combo++;sfx.snap(G.combo);checkWin(G)}else sfx.bad()});
+ const p=d.p;if(!p)return;p.drag=false;
+ if(tap){if(G.sp.rot){p.rn++;sfx.rot()}return}
+ if(Math.hypot(p.x-p.tx,p.y-p.ty)<G.sp.tol*G.bs&&((p.rn%4)+4)%4==0){
+  p.placed=true;G.combo++;G.wrongTries=0;G.hintPiece=null;G.hintTimer=0;
+  sfx.snap(G.combo);checkWin(G);
+ } else {
+  sfx.bad();vib(20);
+  // Task 2: 2-3 galat try par Hint lene ka sujhav
+  G.wrongTries++;
+  if(G.wrongTries>=2 && G.wrongTries%2===0){
+   toast('सही जगह नहीं मिली? ऊपर 💡 Hint से चमकता हुआ स्थान देखें!');
+  }
+ }
+}
+addEventListener('pointerup',releaseDrag);
+addEventListener('pointercancel',releaseDrag);
+
+function activateHint(){
+ if(!Gm||Gm.over)return;
+ Gm.preview=2.5;
+ if(!Gm.sp.swap){
+  const target=Gm.pieces.find(p=>!p.placed);
+  if(target){Gm.hintPiece=target;Gm.hintTimer=4}
+ }
+}
 
 $('#g-hint').onclick=()=>{
  if(!Gm||Gm.over)return;
  if(GyanCore.useHint()){
-  syncGyanBar();Gm.preview=2.5;
+  syncGyanBar();activateHint();
  } else {
   GyanCore.showRewardModal('hint', ok => {
    syncGyanBar();
    if(ok && Gm && !Gm.over && GyanCore.useHint()){
-    syncGyanBar();Gm.preview=2.5;
+    syncGyanBar();activateHint();
    }
   });
  }
