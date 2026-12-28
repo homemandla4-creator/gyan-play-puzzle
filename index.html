@@ -31,6 +31,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 .hero{background:linear-gradient(135deg,#1d2e6b,#3c1d70);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hero h1{margin:0;font-size:19px}
 .hero p{margin:3px 0 0;font-size:12px;color:var(--mut)}
+.hero-acts{display:flex;align-items:center;gap:6px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .gcard{text-decoration:none;color:#fff;background:var(--card);border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.28)}
 .gcard:active{transform:scale(.97)}
@@ -49,6 +50,9 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 .tab.on{background:var(--acc);color:#041e36;border-color:var(--acc)}
 .lrow{display:flex;justify-content:space-between;align-items:center;padding:7px 8px;border-radius:10px;background:rgba(255,255,255,.05);margin-bottom:5px;font-size:12px;font-weight:700}
 .lrow.me{border:1px solid var(--gold);background:rgba(255,210,63,.12)}
+.on-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:6px;box-shadow:0 0 6px var(--ok);vertical-align:middle}
+.lb-toggle{width:100%;border:1px solid rgba(255,255,255,.16);background:#0f1b40;color:var(--acc);padding:7px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin-top:4px}
+#lbListWrap.expanded{max-height:260px;overflow-y:auto;padding-right:2px}
 #ad-banner{position:fixed;left:0;right:0;bottom:0;height:54px;background:#081026;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);z-index:15;overflow:hidden}
 .modal{position:fixed;inset:0;background:rgba(4,8,24,.86);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
@@ -64,6 +68,8 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 #toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:#fff;color:#111d42;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80}
 #toast.on{opacity:1}
 .ver-txt{margin-top:10px;font-size:11px;color:var(--mut);font-weight:700}
+.sync-box{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);text-align:left}
+.sync-box label{font-size:11px;color:var(--mut);font-weight:700;display:block}
 </style>
 </head>
 <body>
@@ -85,7 +91,11 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
       <h1>Gyan Play Puzzle</h1>
       <p id="heroSub">4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
     </div>
-    <button type="button" class="pill btn" id="bSet">⚙️</button>
+    <div class="hero-acts">
+      <!-- Task 8: Download / Install App button -->
+      <button type="button" class="pill btn" id="bDownload" title="Download App">⬇️</button>
+      <button type="button" class="pill btn" id="bSet">⚙️</button>
+    </div>
   </div>
 
   <div class="grid">
@@ -125,7 +135,9 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
       <button type="button" class="tab on" id="tToday">Today (आज)</button>
       <button type="button" class="tab" id="tAll">All Time (कुल)</button>
     </div>
-    <div id="lbList"></div>
+    <div id="lbListWrap"><div id="lbList"></div></div>
+    <!-- Task 6: Top 5 / Expand toggle -->
+    <button type="button" class="lb-toggle" id="lbToggle" style="display:none">▼ सभी खिलाड़ी देखें</button>
   </div>
 </main>
 
@@ -168,7 +180,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   </div>
 </div>
 
-<!-- Settings Modal (Updated) -->
+<!-- Settings Modal (Task 11: Support removed + Task 8: Same ID Sync) -->
 <div class="modal" id="mSet">
   <div class="mcard">
     <h3 id="setHeading">⚙️ सेटिंग्स</h3>
@@ -176,7 +188,11 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
     <button type="button" class="mbtn alt" id="sSnd">🔊 आवाज़: ON</button>
     <button type="button" class="mbtn alt" id="sVib">📳 वाइब्रेशन: ON</button>
     <a class="mbtn alt" href="https://sites.google.com/view/gyanmanch-privacy-policy" target="_blank">🔒 Privacy Policy</a>
-    <a class="mbtn alt" href="mailto:homemandla4@gmail.com">📧 Support / मदद</a>
+    <div class="sync-box">
+      <label for="syncIdInp">🔗 Browser/App ID Sync (अपनी पुरानी ID डालें):</label>
+      <input type="text" class="inp" id="syncIdInp" placeholder="जैसे: GP-4125" style="margin:6px 0">
+      <button type="button" class="mbtn alt" id="bSyncId" style="margin-top:0;padding:8px;font-size:12px">ID सिंक करें</button>
+    </div>
     <button type="button" class="mbtn gold" onclick="closeM('mSet')">बंद करें</button>
     <div class="ver-txt">App Version: v1.0</div>
   </div>
@@ -188,13 +204,16 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 <script>
 const $ = s => document.querySelector(s);
 let lbMode = 'today';
+let lbExpanded = false; // Task 6
 let tempPhoto = '';
 let wheelDeg = 0;
 let spinning = false;
 let sessionStartMs = Date.now();
+let deferredPrompt = null; // Task 8 PWA Install
 
+// Task 5: 5 ko hatakar 20 points, plus 1 Life aur 1 Hint
 const WHEEL_ITEMS = [
-  { label: '5 🪙', col: '#ff4f8b', type: 'pts', val: 5 },
+  { label: '20 🪙', col: '#ff4f8b', type: 'pts', val: 20 },
   { label: '10 🪙', col: '#3d8bff', type: 'pts', val: 10 },
   { label: '1 💡', col: '#ffd23f', type: 'hint', val: 1 },
   { label: '15 🪙', col: '#3ddc84', type: 'pts', val: 15 },
@@ -262,9 +281,17 @@ function renderUI() {
   $('#lvColor').textContent = 'Level ' + (s.levels.color || 1);
   $('#lvScrew').textContent = 'Level ' + (s.levels.screw || 1);
   $('#lvLayer').textContent = 'Level ' + (s.levels.layer || 1);
+  $('#syncIdInp').value = s.playerId || '';
   applyLanguage(s.settings.lang || 'hi');
   updateSpinButtonText();
   renderLeaderboard();
+}
+
+function isPlayerOnline(lastActiveStr) {
+  if (!lastActiveStr) return false;
+  const ms = Date.parse(lastActiveStr);
+  if (!ms) return false;
+  return (Date.now() - ms) <= 15 * 60 * 1000; // Task 4: 15 min online window
 }
 
 function renderLeaderboard() {
@@ -283,6 +310,7 @@ function renderLeaderboard() {
       r.name = s.playerName || r.name;
       r.today = myToday;
       r.all = myAll;
+      r.lastActive = new Date().toISOString();
       hasMe = true;
     } else {
       r.today = Number(r.today || 0);
@@ -290,22 +318,41 @@ function renderLeaderboard() {
     }
   });
   if (!hasMe) {
-    list.push({ id: s.playerId, name: s.playerName || s.playerId, today: myToday, all: myAll });
+    list.push({ id: s.playerId, name: s.playerName || s.playerId, today: myToday, all: myAll, lastActive: new Date().toISOString() });
   }
 
-  // Always sort strictly High -> Low so rank drops immediately when points decrease
   list.sort((a, b) => (Number(b[key]) || 0) - (Number(a[key]) || 0));
 
+  const wrap = $('#lbListWrap');
   const box = $('#lbList');
+  const toggleBtn = $('#lbToggle');
   box.innerHTML = '';
-  list.slice(0, 10).forEach((r, i) => {
+
+  // Task 6: Default Top 5, baaki expand button se
+  const showList = lbExpanded ? list : list.slice(0, 5);
+  showList.forEach((r, i) => {
     const row = document.createElement('div');
     row.className = 'lrow' + (r.id === s.playerId ? ' me' : '');
     const nm = (r.name || r.id || 'Player');
-    row.innerHTML = '<span>#' + (i + 1) + ' ' + nm + '</span><span>🪙 ' + (Number(r[key]) || 0) + '</span>';
+    const dot = isPlayerOnline(r.lastActive) ? '<span class="on-dot" title="Online"></span>' : '';
+    row.innerHTML = '<span>#' + (i + 1) + ' ' + nm + dot + '</span><span>🪙 ' + (Number(r[key]) || 0) + '</span>';
     box.appendChild(row);
   });
+
+  if (list.length > 5) {
+    toggleBtn.style.display = 'block';
+    wrap.classList.toggle('expanded', lbExpanded);
+    toggleBtn.textContent = lbExpanded ? '▲ कम करें' : '▼ सभी खिलाड़ी देखें (' + list.length + ')';
+  } else {
+    toggleBtn.style.display = 'none';
+    wrap.classList.remove('expanded');
+  }
 }
+
+$('#lbToggle').onclick = () => {
+  lbExpanded = !lbExpanded;
+  renderLeaderboard();
+};
 
 function drawWheel() {
   const cv = $('#wheelCv');
@@ -357,7 +404,37 @@ function shareInvite() {
   toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 + 1 Free Spin मिलेंगे।');
 }
 
-// 10-minute lightweight heartbeat for Google Sheet (zero lag)
+// Task 8: Download / Install App button
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+});
+$('#bDownload').onclick = async () => {
+  const myId = GyanCore.getState().playerId;
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+  } else {
+    toast('आपकी Player ID: ' + myId + ' — Menu → Add to Home Screen से ऐप इंस्टॉल करें।');
+  }
+};
+
+// Task 8: Same ID Sync
+$('#bSyncId').onclick = () => {
+  const newId = ($('#syncIdInp').value || '').trim();
+  if (!newId) { toast('सही Player ID लिखें!'); return; }
+  const st = GyanCore.getState();
+  st.playerId = newId;
+  GyanCore.saveState(st);
+  try { localStorage.setItem('gyan_player_id', newId); } catch (e) {}
+  GyanCore.syncFromSheet().then(() => {
+    renderUI();
+    toast('Player ID सिंक हो गई: ' + newId);
+  });
+};
+
+// 10-minute lightweight heartbeat for Google Sheet (Task 4)
 function sendHeartbeat(isLeaving) {
   const now = Date.now();
   const mins = Math.max(0, Math.round((now - sessionStartMs) / 60000));
@@ -367,7 +444,7 @@ function sendHeartbeat(isLeaving) {
     GyanCore.sendHeartbeat(mins);
   }
 }
-setInterval(() => sendHeartbeat(false), 10 * 60 * 1000); // हर 10 मिनट में
+setInterval(() => sendHeartbeat(false), 10 * 60 * 1000);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') sendHeartbeat(true);
 });
