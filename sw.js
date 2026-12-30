@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gyan-puzzle-cache-v12';
+const CACHE_NAME = 'gyan-puzzle-cache-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -25,17 +25,26 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
-// Network-First: इंटरनेट होने पर हमेशा नया अपडेट तुरंत लोड होगा
+// Task 3: Stale-While-Revalidate (ऐप कैश से तुरंत खुलेगा, अपडेट बैकग्राउंड में डाउनलोड होगा)
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== location.origin) return;
+
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
-        return res;
-      })
-      .catch(() => caches.match(e.request))
+    caches.match(e.request).then((cached) => {
+      const networkFetch = fetch(e.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+          }
+          return res;
+        })
+        .catch(() => cached);
+
+      return cached || networkFetch;
+    })
   );
 });
 
