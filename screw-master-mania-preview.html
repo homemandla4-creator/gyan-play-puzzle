@@ -75,7 +75,6 @@ let gc=GyanCore.getState();
 let S={unlocked:Math.min(MAXLV,gc.levels.screw||1),mute:gc.settings.sound===false};
 let L=null;
 
-// Task 2: Global 10-Level Spin Progress from GyanCore
 function getSpinProg(){
   return typeof GyanCore.getSpinProgress==='function' ? GyanCore.getSpinProgress() : 0;
 }
@@ -161,7 +160,8 @@ function gen(n,att){
  for(let k=0;k<T;k++)q.push(k<C?k:Math.floor(r()*C));shuf(q);
  const cols=[];q.forEach(c=>cols.push(c,c,c));shuf(cols);sc.forEach((s,i)=>s.c=cols[i]);
  const cov=sc.map(s=>{const a=[];for(let j=s.b+1;j<nb;j++)if(inPoly(s.x,s.y,boards[j].poly))a.push(j);return a});
- return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<12?5:e<30?4:3}}
+ // Parking slots: minimum 4 or 5 so levels don't deadlock easily on "Full!"
+ return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<20?5:4}}
 
 const init=LV=>({rem:new Uint8Array(LV.sc.length),park:[],boxes:[0,1,2].map(k=>k<LV.q.length?{c:LV.q[k],n:0,vn:0,k}:null),q:Math.min(3,LV.q.length)});
 const cl=s=>({rem:s.rem.slice(),park:s.park.slice(),boxes:s.boxes.map(b=>b&&{...b}),q:s.q});
@@ -187,7 +187,6 @@ function solve(LV,s0){
   bad.add(key);return false}
  return dfs(cl(s0||init(LV)))?path:null}
 const cache={};
-// Task 5: Guaranteed solvable check (60 attempts + extra parking fallback)
 function levelFor(n){
  if(cache[n])return cache[n];
  let LV;
@@ -311,7 +310,6 @@ function update(dt){
  if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}}
 const stuck=()=>!L.st.rem.every(Boolean)&&L.st.park.length>=L.LV.P&&!L.sc.some((s,i)=>!s.state&&free(L.LV,L.st,i)&&boxFor(L.st,s.c)>=0);
 
-// Task 5: Check if touch point (px, py) is blocked by a higher board polygon
 function isPointBlockedByUpperBoard(px, py, screwBoardIdx){
  for(let j=screwBoardIdx+1; j<L.boards.length; j++){
   const b=L.boards[j];
@@ -327,9 +325,9 @@ function tap(px,py){
  let best=-1,bd=1e9;
  L.sc.forEach((s,i)=>{
   if(s.state||!free(L.LV,L.st,i))return;
-  if(isPointBlockedByUpperBoard(px,py,s.b))return; // Task 5: Ignore hidden screw taps
+  if(isPointBlockedByUpperBoard(px,py,s.b))return;
   const b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12),d=Math.hypot(p[0]-px,p[1]-py);
-  const hitR=Math.max(20,.42*p[2]*1.25); // Task 5: Tighter, accurate hitbox
+  const hitR=Math.max(20,.42*p[2]*1.25);
   if(d<hitR&&d<bd){bd=d;best=i}
  });
  if(best<0)return;
@@ -342,7 +340,6 @@ function tap(px,py){
  sfx.unscrew();L.hint=null;
  if(stuck()){L.over=2;const Lc=L;setTimeout(()=>{if(L===Lc)end(false,'No moves left')},1000)}}
 
-// Task 5: Safe Hint (won't trigger Play Again or deadlocked screw)
 function pickBestHint(){
  if(stuck())return -1;
  const p=solve(L.LV,L.st);
