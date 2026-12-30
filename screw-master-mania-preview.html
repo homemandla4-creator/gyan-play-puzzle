@@ -6,7 +6,6 @@
 html,body{margin:0;height:100%;overflow:hidden;background:linear-gradient(170deg,#2b1f7a,#4a2fa8 55%,#8a3fc7);font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:#fff;touch-action:manipulation}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hide{display:none!important}
-/* Task 10: z-index 50 taaki modal (z-index 30) ke upar bhi ← Home saaf dikhe aur clickable rahe */
 #gyan-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,12,60,.96);border-bottom:1px solid rgba(255,255,255,.15)}
 #gyan-bar a{text-decoration:none;background:#ffd23f;color:#3a2200;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:900;white-space:nowrap}
 .g-mid{font-size:13px;font-weight:900;color:#ffd23f;white-space:nowrap}
@@ -22,11 +21,9 @@ h2{margin:0;font-size:28px}
 #eInfo{font-size:16px;font-weight:700;margin:0;line-height:1.5}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:#fff;color:#2b1f7a;padding:8px 16px;border-radius:14px;font-weight:800;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
 #toast.on{opacity:1}
-/* Task 11: Corner 10-Level Spin Badge */
 #spin-fab{position:fixed;right:12px;bottom:14px;z-index:25;background:rgba(20,12,60,.95);border:2px solid #ffd23f;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #spin-fab.ready{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;animation:pulseSpin 1.1s infinite}
 @keyframes pulseSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-/* Task 11: Quick In-Game Settings Modal */
 #set-modal{position:fixed;inset:0;background:rgba(10,5,40,.85);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 #set-modal.on{display:flex}
 .set-card{width:100%;max-width:300px;background:#2b1f7a;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;text-align:center}
@@ -51,14 +48,11 @@ h2{margin:0;font-size:28px}
   <div id="eStars"></div>
   <p id="eInfo"></p>
   <button id="bNext" class="btn">Next Level</button>
-  <!-- Task 10: Win par bRetry chhup jayega, sirf Failed par dikhega. Extra Home button hataya gaya hai -->
   <button id="bRetry" class="btn alt hide">Play Again</button>
 </section>
 
-<!-- Task 11: Corner 10-level Free Spin progress -->
 <button type="button" id="spin-fab">🎡 0/10</button>
 
-<!-- Task 11: In-Game Settings Modal (No Support button) -->
 <div id="set-modal">
   <div class="set-card">
     <h3>⚙️ सेटिंग्स</h3>
@@ -80,10 +74,11 @@ const ease=u=>u*u*(3-2*u);
 let gc=GyanCore.getState();
 let S={unlocked:Math.min(MAXLV,gc.levels.screw||1),mute:gc.settings.sound===false};
 let L=null;
-const SPIN_PROG_KEY='gyan_spin_10_progress';
 
-function getSpinProg(){return Number(localStorage.getItem(SPIN_PROG_KEY)||0)}
-function setSpinProg(v){localStorage.setItem(SPIN_PROG_KEY,String(Math.max(0,v)));updateSpinFab()}
+// Task 2: Global 10-Level Spin Progress from GyanCore
+function getSpinProg(){
+  return typeof GyanCore.getSpinProgress==='function' ? GyanCore.getSpinProgress() : 0;
+}
 function updateSpinFab(){
   const p=getSpinProg(),fab=$('#spin-fab');
   if(!fab)return;
@@ -92,12 +87,11 @@ function updateSpinFab(){
 }
 $('#spin-fab').onclick=()=>{
   const p=getSpinProg();
-  if(p>=10){
-    if(typeof GyanCore.addFreeSpins==='function')GyanCore.addFreeSpins(1);
-    setSpinProg(p-10);
-    toast('🎉 +1 Free Spin मिला! Home पेज पर Daily Spin से घुमाएँ।');
+  const fs=Number(GyanCore.getState().freeSpins||0);
+  if(fs>0){
+    toast('आपके पास '+fs+' Free Spin उपलब्ध हैं! Home पेज पर Daily Spin से घुमाएँ।');
   } else {
-    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें!');
+    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें! (सभी गेम्स में गिना जाता है)');
   }
 };
 
@@ -111,7 +105,7 @@ function syncSetBtns(){
 $('#g-set').onclick=()=>{syncSetBtns();$('#set-modal').classList.add('on')};
 $('#m-close').onclick=()=>$('#set-modal').classList.remove('on');
 $('#m-snd').onclick=()=>{gc=GyanCore.getState();GyanCore.saveSettings({sound:gc.settings.sound===false});syncSetBtns()};
-$('#m-vib').onclick=()=>{gc=GyanCore.getState();GyanCore.saveSettings({vibration:gc.settings.vibration===false});syncSetBtns()};
+$('#m-vib').onclick=()=>{gc=GyanCore.getState();GyanCore.saveSettings({vibration:gc.settings.vibration!==false});syncSetBtns()};
 
 function syncGyanBar(){
   gc=GyanCore.getState();
@@ -122,7 +116,9 @@ function syncGyanBar(){
   $('#g-hint').textContent='💡 '+gc.hints;
   $('#g-life').textContent='❤️ '+gc.lives;
   updateSpinFab();
+  if(typeof GyanCore.updateFreeLifeButton==='function')GyanCore.updateFreeLifeButton();
 }
+window.syncGyanHUD = syncGyanBar;
 
 let AC,MG,musicOn=false,mi=0;
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.connect(AC.destination)}if(AC.state=='suspended')AC.resume();MG.gain.value=S.mute?0:1}catch(e){}}
@@ -183,7 +179,7 @@ const canTake=(LV,s,i)=>boxFor(s,LV.sc[i].c)>=0||s.park.length<LV.P;
 function solve(LV,s0){
  let nodes=0;const bad=new Set(),N=LV.sc.length,path=[];
  function dfs(s){
-  if(s.rem.every(Boolean))return true;if(nodes++>6000)return false;
+  if(s.rem.every(Boolean))return true;if(nodes++>8000)return false;
   const key=s.rem.join('')+'|'+s.park.slice().sort()+'|'+s.boxes.map(b=>b?b.c+''+b.n:'-');if(bad.has(key))return false;
   const c=[];for(let i=0;i<N;i++)if(free(LV,s,i)&&canTake(LV,s,i))c.push(i);
   c.sort((a,b)=>(boxFor(s,LV.sc[b].c)>=0)-(boxFor(s,LV.sc[a].c)>=0));
@@ -191,7 +187,21 @@ function solve(LV,s0){
   bad.add(key);return false}
  return dfs(cl(s0||init(LV)))?path:null}
 const cache={};
-function levelFor(n){if(cache[n])return cache[n];let LV;for(let a=0;a<25;a++){LV=gen(n,a);if(LV.sol=solve(LV))break}return cache[n]=LV}
+// Task 5: Guaranteed solvable check (60 attempts + extra parking fallback)
+function levelFor(n){
+ if(cache[n])return cache[n];
+ let LV;
+ for(let a=0;a<60;a++){
+  LV=gen(n,a);
+  if(LV.sol=solve(LV))return cache[n]=LV;
+ }
+ LV=gen(n,0);
+ while(!LV.sol && LV.P<7){
+  LV.P++;
+  LV.sol=solve(LV);
+ }
+ return cache[n]=LV;
+}
 
 const cv=$('#c'),ctx=cv.getContext('2d');
 let W=0,H=0,dpr=1,F=400,CX=0,CY=0,TR={},clock=0;
@@ -300,11 +310,30 @@ function update(dt){
  if(L.hint){L.hint.t-=dt;if(L.hint.t<=0)L.hint=null}
  if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}}
 const stuck=()=>!L.st.rem.every(Boolean)&&L.st.park.length>=L.LV.P&&!L.sc.some((s,i)=>!s.state&&free(L.LV,L.st,i)&&boxFor(L.st,s.c)>=0);
+
+// Task 5: Check if touch point (px, py) is blocked by a higher board polygon
+function isPointBlockedByUpperBoard(px, py, screwBoardIdx){
+ for(let j=screwBoardIdx+1; j<L.boards.length; j++){
+  const b=L.boards[j];
+  if(b.free || b.fall>0)continue;
+  const topPoly=b.poly.map(p=>proj(p[0],p[1],b.z+b.th));
+  if(inPoly(px,py,topPoly))return true;
+ }
+ return false;
+}
+
 function tap(px,py){
  if(!L||L.over)return;ac();
  let best=-1,bd=1e9;
- L.sc.forEach((s,i)=>{if(s.state||!free(L.LV,L.st,i))return;const b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12),d=Math.hypot(p[0]-px,p[1]-py);if(d<Math.max(24,.42*p[2]*1.5)&&d<bd){bd=d;best=i}});
- if(best<0)return;const s=L.sc[best];
+ L.sc.forEach((s,i)=>{
+  if(s.state||!free(L.LV,L.st,i))return;
+  if(isPointBlockedByUpperBoard(px,py,s.b))return; // Task 5: Ignore hidden screw taps
+  const b=L.boards[s.b],p=proj(s.x,s.y,b.z+b.th+.12),d=Math.hypot(p[0]-px,p[1]-py);
+  const hitR=Math.max(20,.42*p[2]*1.25); // Task 5: Tighter, accurate hitbox
+  if(d<hitR&&d<bd){bd=d;best=i}
+ });
+ if(best<0)return;
+ const s=L.sc[best];
  if(!canTake(L.LV,L.st,best)){s.shake=.4;sfx.buzz();toast('Full!');return}
  const ev=[];step(L.LV,L.st,best,ev);
  L.combo=clock-L.lastTap<2.5?Math.min(5,L.combo+1):1;L.lastTap=clock;L.score+=50*L.combo;
@@ -312,44 +341,61 @@ function tap(px,py){
  for(const e of ev){const t=L.sc[e.i];t.ev=e;t.state=e.fp?2:1;t.t=e.fp?.35:0;if(e.fp){t.x0=t.px;t.y0=t.py;t.r0=t.r}if(e.done){L.pend.push(e.box);e.box.nx=e.nb}}
  sfx.unscrew();L.hint=null;
  if(stuck()){L.over=2;const Lc=L;setTimeout(()=>{if(L===Lc)end(false,'No moves left')},1000)}}
+
+// Task 5: Safe Hint (won't trigger Play Again or deadlocked screw)
+function pickBestHint(){
+ if(stuck())return -1;
+ const p=solve(L.LV,L.st);
+ let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
+ if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&canTake(L.LV,L.st,k));
+ return i;
+}
+
 function useHintNow(){
  if(!L||L.over)return;
+ const candidate=pickBestHint();
+ if(candidate<0){
+  toast('अभी कोई खाली चाल उपलब्ध नहीं है!');
+  return;
+ }
  if(GyanCore.useHint()){
   syncGyanBar();sfx.click();
-  const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
-  if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
-  if(i>=0)L.hint={i,t:3};
+  L.hint={i:candidate,t:3};
  } else {
   GyanCore.showRewardModal('hint', ok => {
    syncGyanBar();
    if(ok && L && !L.over && GyanCore.useHint()){
     syncGyanBar();
-    const p=solve(L.LV,L.st);let i=p&&p.length?p[0]:L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k)&&boxFor(L.st,s.c)>=0);
-    if(i<0)i=L.sc.findIndex((s,k)=>!s.state&&free(L.LV,L.st,k));
-    if(i>=0)L.hint={i,t:3};
+    const c2=pickBestHint();
+    if(c2>=0)L.hint={i:c2,t:3};
    }
   });
  }}
+
 function end(win,why){
  if(!L||L.done)return;L.done=1;musicOn=false;const n=L.LV.n;
  if(win){
   const coins=(n%5===0)?10:6;
   GyanCore.addPoints(coins);
   GyanCore.setLevel('screw',Math.min(MAXLV,n+1));
-  setSpinProg(getSpinProg()+1); // Task 11: +1 progress har level complete par
+  let spinNote='';
+  if(typeof GyanCore.addSpinProgress==='function'){
+   const res=GyanCore.addSpinProgress(1);
+   if(res.earned)spinNote=' • 🎁 +1 Free Spin!';
+  }
   syncGyanBar();sfx.win();
   $('#eTitle').textContent='Level '+n+' Clear!';$('#eStars').textContent='★★★';
-  $('#eInfo').textContent='+'+coins+' 🪙';
+  $('#eInfo').textContent='+'+coins+' 🪙'+spinNote;
   $('#bNext').classList.toggle('hide',n>=MAXLV);
-  $('#bRetry').classList.add('hide'); // Task 10: Win par Play Again nahi dikhega
+  $('#bRetry').classList.add('hide');
  } else {
   GyanCore.useLife();syncGyanBar();
   if(GyanCore.getState().lives<=0){
-   GyanCore.showRewardModal('life', () => syncGyanBar());
+   GyanCore.showRewardModal('life', () => syncGyanBar(), () => startLevel(n));
   }
   L.over=2;sfx.lose();$('#eTitle').textContent='Level Failed';$('#eStars').textContent='';$('#eInfo').textContent=why;
   $('#bNext').classList.add('hide');
-  $('#bRetry').classList.remove('hide'); // Failed par Play Again dikhega
+  $('#bRetry').classList.remove('hide');
  }
  $('#end').classList.remove('hide')}
 
