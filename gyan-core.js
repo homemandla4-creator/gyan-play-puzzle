@@ -4,6 +4,7 @@ window.GyanCore = (function () {
   const REF_KEY = 'gyan_play_puzzle_ref_by';
   const ID_KEY = 'gyan_player_id';
   const COOKIE_ID_KEY = 'gyan_player_id';
+  const PENDING_BONUS_KEY = 'gyan_pending_bonus_popup';
   const MAX_AD_LIVES = 20;
   const API_URL = 'https://script.google.com/macros/s/AKfycbwnG_whtbiwNLWPhJ5_BZKkQFrqwxLTbJfSyYdWMjR3fFVC1RG--p2AsYnR7gIvYXkK/exec';
 
@@ -157,26 +158,46 @@ window.GyanCore = (function () {
     pushScore();
   }
 
-  // नया बोनस मिलने पर सुंदर पॉप-अप
+  // नया बोनस मिलने पर सुंदर पॉप-अप (अगर पेज लोड न हुआ हो तो इंतज़ार करेगा)
   function showBonusPopup(amount) {
-    try {
-      if (document.getElementById('gyan-bonus-popup')) return;
-      const wrap = document.createElement('div');
-      wrap.id = 'gyan-bonus-popup';
-      wrap.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(5,8,24,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
-      wrap.innerHTML = `
-        <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#2f1860);border:2px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
-          <div style="font-size:48px;margin-bottom:6px;">🎉</div>
-          <h3 style="margin:0 0 8px;font-size:21px;color:#ffd23f;">बधाई हो! बोनस मिला!</h3>
-          <p style="margin:0 0 16px;font-size:14px;color:#dbe6ff;line-height:1.5;">
-            आपके बढ़िया गेम खेलने के लिए इनाम में आपको <b style="color:#ffd23f;font-size:18px;">+${amount} 🪙</b> मिले हैं!
-          </p>
-          <button id="g-bonus-ok" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;">ठीक है, धन्यवाद!</button>
-        </div>
-      `;
-      document.body.appendChild(wrap);
-      wrap.querySelector('#g-bonus-ok').onclick = () => wrap.remove();
-    } catch (e) {}
+    const val = Number(amount) || 0;
+    if (val > 0) {
+      try { localStorage.setItem(PENDING_BONUS_KEY, String(val)); } catch (e) {}
+    }
+
+    function renderNow() {
+      try {
+        if (!document.body) return;
+        const pending = Number(localStorage.getItem(PENDING_BONUS_KEY) || 0);
+        if (pending <= 0) return;
+        if (document.getElementById('gyan-bonus-popup')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'gyan-bonus-popup';
+        wrap.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(5,8,24,.9);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
+        wrap.innerHTML = `
+          <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#2f1860);border:2px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
+            <div style="font-size:48px;margin-bottom:6px;">🎉</div>
+            <h3 style="margin:0 0 8px;font-size:21px;color:#ffd23f;">बधाई हो! बोनस मिला!</h3>
+            <p style="margin:0 0 16px;font-size:14px;color:#dbe6ff;line-height:1.5;">
+              आपके बढ़िया गेम खेलने के लिए इनाम में आपको <b style="color:#ffd23f;font-size:20px;">+${pending} 🪙</b> मिले हैं!
+            </p>
+            <button id="g-bonus-ok" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;">ठीक है, धन्यवाद!</button>
+          </div>
+        `;
+        document.body.appendChild(wrap);
+        wrap.querySelector('#g-bonus-ok').onclick = () => {
+          try { localStorage.removeItem(PENDING_BONUS_KEY); } catch (e) {}
+          wrap.remove();
+        };
+      } catch (e) {}
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderNow);
+    } else {
+      renderNow();
+    }
   }
 
   async function syncFromSheet() {
@@ -439,6 +460,12 @@ window.GyanCore = (function () {
     mountFreeLifeButton();
   }
 
+  // अगर कोई पुराना अनदेखा बोनस पेंडिंग हो तो खुलते ही दिखाएँ
+  try {
+    const pBonus = Number(localStorage.getItem(PENDING_BONUS_KEY) || 0);
+    if (pBonus > 0) showBonusPopup(pBonus);
+  } catch (e) {}
+
   function showRewardModal(type, onDone, onRestart) {
     const old = document.getElementById('gyan-ad-modal');
     if (old) old.remove();
@@ -541,6 +568,6 @@ window.GyanCore = (function () {
     sendHeartbeat, addPoints, spendPoints, addHints, useHint, addLives, useLife,
     addFreeSpins, useFreeSpin, getSpinProgress, addSpinProgress,
     saveSettings, claimDailyReward, canSpinToday, markSpunToday,
-    setLevel, showRewardModal, updateFreeLifeButton, MAX_AD_LIVES
+    setLevel, showRewardModal, updateFreeLifeButton, showBonusPopup, MAX_AD_LIVES
   };
 })();
