@@ -160,7 +160,6 @@ function gen(n,att){
  for(let k=0;k<T;k++)q.push(k<C?k:Math.floor(r()*C));shuf(q);
  const cols=[];q.forEach(c=>cols.push(c,c,c));shuf(cols);sc.forEach((s,i)=>s.c=cols[i]);
  const cov=sc.map(s=>{const a=[];for(let j=s.b+1;j<nb;j++)if(inPoly(s.x,s.y,boards[j].poly))a.push(j);return a});
- // Parking slots: minimum 4 or 5 so levels don't deadlock easily on "Full!"
  return{n,e,hard:n%5==0,att,boards,sc,cov,q:shuf(q.slice()),P:e<20?5:4}}
 
 const init=LV=>({rem:new Uint8Array(LV.sc.length),park:[],boxes:[0,1,2].map(k=>k<LV.q.length?{c:LV.q[k],n:0,vn:0,k}:null),q:Math.min(3,LV.q.length)});
@@ -310,6 +309,21 @@ function update(dt){
  if(!L.over&&L.sc.every(s=>s.state==4)){L.over=1;const Lc=L;setTimeout(()=>{if(L===Lc)end(true)},700)}}
 const stuck=()=>!L.st.rem.every(Boolean)&&L.st.park.length>=L.LV.P&&!L.sc.some((s,i)=>!s.state&&free(L.LV,L.st,i)&&boxFor(L.st,s.c)>=0);
 
+function openExtraSlotModal(){
+ if(!L||L.over===1)return;
+ GyanCore.showRewardModal('slot', ok => {
+  if(ok && L){
+   L.LV.P += 1;
+   L.over = 0;
+   L.done = 0;
+   $('#end').classList.add('hide');
+   layout();
+   syncGyanBar();
+   toast('✅ +1 पार्किंग स्लॉट खुल गया!');
+  }
+ }, () => startLevel(L.LV.n));
+}
+
 function isPointBlockedByUpperBoard(px, py, screwBoardIdx){
  for(let j=screwBoardIdx+1; j<L.boards.length; j++){
   const b=L.boards[j];
@@ -332,13 +346,20 @@ function tap(px,py){
  });
  if(best<0)return;
  const s=L.sc[best];
- if(!canTake(L.LV,L.st,best)){s.shake=.4;sfx.buzz();toast('Full!');return}
+ if(!canTake(L.LV,L.st,best)){
+  s.shake=.4;sfx.buzz();
+  openExtraSlotModal(); // 40 sec Ad -> +1 Parking Slot
+  return;
+ }
  const ev=[];step(L.LV,L.st,best,ev);
  L.combo=clock-L.lastTap<2.5?Math.min(5,L.combo+1):1;L.lastTap=clock;L.score+=50*L.combo;
  if(L.LV.boards[s.b].screws.every(j=>L.st.rem[j]))L.boards[s.b].free=true;
  for(const e of ev){const t=L.sc[e.i];t.ev=e;t.state=e.fp?2:1;t.t=e.fp?.35:0;if(e.fp){t.x0=t.px;t.y0=t.py;t.r0=t.r}if(e.done){L.pend.push(e.box);e.box.nx=e.nb}}
  sfx.unscrew();L.hint=null;
- if(stuck()){L.over=2;const Lc=L;setTimeout(()=>{if(L===Lc)end(false,'No moves left')},1000)}}
+ if(stuck()){
+  setTimeout(()=>{if(L && !L.over && stuck())openExtraSlotModal()},700);
+ }
+}
 
 function pickBestHint(){
  if(stuck())return -1;
@@ -352,7 +373,7 @@ function useHintNow(){
  if(!L||L.over)return;
  const candidate=pickBestHint();
  if(candidate<0){
-  toast('अभी कोई खाली चाल उपलब्ध नहीं है!');
+  openExtraSlotModal();
   return;
  }
  if(GyanCore.useHint()){
