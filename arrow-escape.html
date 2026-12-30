@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="hi"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Arrow Escape – Gyan Play Puzzle</title>
 <style>
 :root{color-scheme:dark;--bg:#061a3a;--card:#102a56;--ink:#f2f7ff;--a:#00e5ff;--b:#ff4bea;box-sizing:border-box}
@@ -16,14 +16,16 @@ body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;text-a
 #app{max-width:520px;width:100%;flex:1;margin:auto;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;position:relative}
 button.main, button.sub{font:600 14px system-ui;color:var(--ink);background:var(--card);border:2px solid var(--a);border-radius:14px;padding:12px;cursor:pointer}
 button.main{background:var(--b);border-color:var(--b);font-size:18px}
-canvas{width:100%;touch-action:manipulation;margin:auto 0}
+canvas{width:100%;touch-action:none;margin:auto 0;border-radius:14px}
 p{margin:2px;font-size:13px}
 h1,h2{margin:8px 0}
-/* Task 11: Corner 10-Level Spin Badge */
+/* Task 2: Corner 10-Level Spin Badge */
 #spin-fab{position:fixed;right:12px;bottom:14px;z-index:25;background:rgba(16,42,86,.95);border:2px solid #ffd23f;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #spin-fab.ready{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;animation:pulseSpin 1.1s infinite}
 @keyframes pulseSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-/* Task 11: Quick In-Game Settings Modal */
+/* Zoom Reset Pill (appears when zoomed) */
+#zoom-reset{position:fixed;left:12px;bottom:14px;z-index:25;background:rgba(16,42,86,.95);border:1px solid var(--a);color:var(--a);border-radius:999px;padding:6px 10px;font-size:11px;font-weight:800;cursor:pointer;display:none}
+/* In-Game Settings Modal */
 #set-modal{position:fixed;inset:0;background:rgba(4,8,24,.85);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
 #set-modal.on{display:flex}
 .set-card{width:100%;max-width:300px;background:#102a56;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;text-align:center}
@@ -43,10 +45,9 @@ h1,h2{margin:8px 0}
 </div>
 <div id="app"></div>
 
-<!-- Task 11: Corner 10-level Free Spin progress -->
+<button type="button" id="zoom-reset">🔍 Reset 1x</button>
 <button type="button" id="spin-fab">🎡 0/10</button>
 
-<!-- Task 11: In-Game Settings Modal (No Support button) -->
 <div id="set-modal">
   <div class="set-card">
     <h3>⚙️ सेटिंग्स</h3>
@@ -61,10 +62,19 @@ h1,h2{margin:8px 0}
 const TOTAL=2100,$=s=>document.querySelector(s),app=$('#app');
 let gc=GyanCore.getState();
 let S={unlocked:gc.levels.arrow||1,stars:{},sound:gc.settings.sound!==false,lang:gc.settings.lang||'hi',theme:0};
-const SPIN_PROG_KEY='gyan_spin_10_progress';
 
-function getSpinProg(){return Number(localStorage.getItem(SPIN_PROG_KEY)||0)}
-function setSpinProg(v){localStorage.setItem(SPIN_PROG_KEY,String(Math.max(0,v)));updateSpinFab()}
+// Task 4: Zoom & Pan state
+let viewScale=1,viewX=0,viewY=0;
+function resetZoom(){
+  viewScale=1;viewX=0;viewY=0;
+  const zr=$('#zoom-reset');if(zr)zr.style.display='none';
+}
+$('#zoom-reset').onclick=resetZoom;
+
+// Task 2: Global 10-Level Spin Progress from GyanCore
+function getSpinProg(){
+  return typeof GyanCore.getSpinProgress==='function' ? GyanCore.getSpinProgress() : 0;
+}
 function updateSpinFab(){
   const p=getSpinProg(),fab=$('#spin-fab');
   if(!fab)return;
@@ -73,12 +83,11 @@ function updateSpinFab(){
 }
 $('#spin-fab').onclick=()=>{
   const p=getSpinProg();
-  if(p>=10){
-    if(typeof GyanCore.addFreeSpins==='function')GyanCore.addFreeSpins(1);
-    setSpinProg(p-10);
-    alert('🎉 बधाई हो! आपको +1 Free Spin मिल गया है। Home पेज पर Daily Spin से घुमाएँ!');
+  const fs=Number(GyanCore.getState().freeSpins||0);
+  if(fs>0){
+    alert('आपके पास '+fs+' Free Spin उपलब्ध हैं! Home पेज पर Daily Spin से घुमाएँ।');
   } else {
-    alert('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें!');
+    alert('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें! (सभी गेम्स में गिना जाता है)');
   }
 };
 
@@ -103,7 +112,10 @@ function syncGyanBar(){
   if(hEl)hEl.textContent='💡 '+gc.hints;
   if(lEl)lEl.textContent='❤️ '+gc.lives;
   updateSpinFab();
+  if(typeof GyanCore.updateFreeLifeButton==='function')GyanCore.updateFreeLifeButton();
 }
+window.syncGyanHUD = syncGyanBar;
+
 const T={
   en:'Play|Daily|Levels|Progress|Achievements|Settings|Back|Hint|Undo|New|+5 Moves|Freeze|Level|Moves|Time|Level Complete!|Next|Retry|Out of moves|Time is up|Sound|Language|Theme|Gift|Blocked!|No hints left',
   hi:'खेलें|डेली|लेवल|प्रगति|उपलब्धियाँ|सेटिंग्स|वापस|Hint|Undo|नया|+5 चाल|Freeze|लेवल|चालें|समय|लेवल पूरा!|अगला|फिर से|चालें खत्म|समय खत्म|आवाज़|भाषा|थीम|तोहफ़ा|रास्ता बंद! -1 ❤️|Hint खत्म!'
@@ -191,7 +203,7 @@ function beep(f,d=.12,v=.08){if(!S.sound)return;try{ac=ac||new AudioContext();co
 const btn=(label,fn,cls='')=>{const b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>{beep(520,.05);fn()};return b};
 const el=(tag,text,cls='')=>{const e=document.createElement(tag);e.textContent=text;e.className=cls;return e};
 let G=null;
-function screen(...c){G=null;app.replaceChildren(...c);syncGyanBar()}
+function screen(...c){G=null;resetZoom();app.replaceChildren(...c);syncGyanBar()}
 function theme(){const h=THEMES[S.theme];document.documentElement.style.setProperty('--bg',h[0]);document.documentElement.style.setProperty('--card',h[1])}
 
 $('#g-hint').onclick=()=>{
@@ -211,6 +223,27 @@ $('#g-hint').onclick=()=>{
   }
 };
 
+function handleCanvasTap(clientX, clientY, cv){
+  if(!G||G.end)return;
+  const r=cv.getBoundingClientRect();
+  const px=(clientX-r.left)/r.width*cv.width;
+  const py=(clientY-r.top)/r.height*cv.height;
+  // Convert screen px -> unzoomed canvas px -> padded grid coords
+  const cx=cv.width/2,cy=cv.height/2;
+  const ux=(px-cx-viewX)/viewScale+cx;
+  const uy=(py-cy-viewY)/viewScale+cy;
+  const pad=cv.width*0.07; // Task 4: Safe edge padding
+  const inner=cv.width-pad*2;
+  const x=(ux-pad)/inner*G.n-.5;
+  const y=(uy-pad)/inner*G.n-.5;
+  const k=Math.round(x)+','+Math.round(y);
+  if(use(k))return;
+  if(G.sp[k]=='bomb')return blast(k);
+  let best,bd=.6;
+  G.list.forEach(p=>p.cells.forEach(c=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<bd){bd=d;best=p}}));
+  if(best)tap(best);
+}
+
 function play(level,salt=0){
  let g;do g=generate(level,salt++);while(!verify(g));
  const need=g.list.length+g.list.filter(p=>p.ice).length;
@@ -219,12 +252,51 @@ function play(level,salt=0){
  G={level,n:g.n,sp:g.sp,list:g.list,total:g.list.length,fly:[],dots:[],used:0,hinted:null,lastBlocked:null,
   moves:g.f<0&&level>100&&level%3==0?need+5:null,time:g.f<0&&level>300&&level%10==0?30+need*3:null,freeze:0,info,cv,msg:''};
  syncGyanBar();hud();
- cv.onpointerdown=e=>{if(G.end)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*G.n-.5,y=(e.clientY-r.top)/r.height*G.n-.5;
-  const k=Math.round(x)+','+Math.round(y);if(use(k))return;
-  if(G.sp[k]=='bomb')return blast(k);
-  let best,bd=.6;G.list.forEach(p=>p.cells.forEach(c=>{const d=Math.hypot(c[0]-x,c[1]-y);if(d<bd){bd=d;best=p}}));
-  if(best)tap(best)};
+
+ // Task 4: Pinch-to-Zoom + Pan + Tap detection
+ let pointers=new Map(),lastPinchDist=0,dragStart=null,moved=false;
+ cv.onpointerdown=e=>{
+   cv.setPointerCapture(e.pointerId);
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pointers.size===1){dragStart={x:e.clientX,y:e.clientY,vx:viewX,vy:viewY};moved=false}
+   if(pointers.size===2){
+     const pts=[...pointers.values()];
+     lastPinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+     moved=true;
+   }
+ };
+ cv.onpointermove=e=>{
+   if(!pointers.has(e.pointerId))return;
+   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(pointers.size===2){
+     const pts=[...pointers.values()];
+     const d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+     if(lastPinchDist>0){
+       viewScale=Math.max(1,Math.min(2.6,viewScale*(d/lastPinchDist)));
+       $('#zoom-reset').style.display=viewScale>1.05?'block':'none';
+       if(viewScale<=1.02){viewX=0;viewY=0}
+     }
+     lastPinchDist=d;moved=true;
+   } else if(pointers.size===1 && dragStart){
+     const dx=e.clientX-dragStart.x,dy=e.clientY-dragStart.y;
+     if(Math.hypot(dx,dy)>8)moved=true;
+     if(viewScale>1.05){
+       const maxPan=cv.width*(viewScale-1)*0.45;
+       viewX=Math.max(-maxPan,Math.min(maxPan,dragStart.vx+dx*(cv.width/cv.getBoundingClientRect().width)));
+       viewY=Math.max(-maxPan,Math.min(maxPan,dragStart.vy+dy*(cv.height/cv.getBoundingClientRect().height)));
+     }
+   }
+ };
+ cv.onpointerup=e=>{
+   const wasSingle=(pointers.size===1 && !moved);
+   pointers.delete(e.pointerId);
+   if(pointers.size<2)lastPinchDist=0;
+   if(wasSingle)handleCanvasTap(e.clientX,e.clientY,cv);
+   if(pointers.size===0)dragStart=null;
+ };
+ cv.onpointercancel=e=>{pointers.delete(e.pointerId);lastPinchDist=0;dragStart=null};
 }
+
 function use(k){const s=G.sp[k];
  if(s=='switch'){for(const q in G.sp)if(G.sp[q]=='laser')delete G.sp[q];beep(800);return true}
  if(s&&s[0]=='#'){G.sp[k]=COL[(COL.indexOf(s)+1)%5];beep(700);return true}}
@@ -238,18 +310,26 @@ function blast(k){const [a,b]=k.split(',').map(Number),u=G.cv.width/G.n;delete G
  [90,70,55].forEach((f,i)=>setTimeout(()=>beep(f,.4,.2),i*60));hud();
  if(!G.list.length)finish(true);else if(G.moves!=null&&G.moves<=0)finish(false,18)}
 function hint(){G.hinted=G.list.find(p=>canGo(p,G))}
+
 function tap(p){
  if(G.moves!=null)G.moves--;
  if(p.spin&&!canGo(p,G)){const h=p.cells[0];for(let i=0;i<3;i++){p.d=(p.d+1)%4;const a=h[0]-D[p.d][0],b=h[1]-D[p.d][1];
    if(a>=0&&b>=0&&a<G.n&&b<G.n&&!G.sp[a+','+b]&&!G.list.some(q=>q!==p&&q.cells.some(c=>c[0]==a&&c[1]==b))){p.cells=[h,[a,b]];break}p.cells=[h]}G.lastBlocked=null;beep(600)}
  else if(!canGo(p,G)){
+  // Task 6: Agar life 0 ho aur player block teer touch kare to saaf Pop-up dikhayein
+  const curLives=Number(GyanCore.getState().lives||0);
+  if(curLives<=0){
+    GyanCore.showRewardModal('life', () => syncGyanBar(), () => play(G.level));
+    p.shake=performance.now();beep(130,.2);
+    return;
+  }
   if(G.lastBlocked !== p){
     G.lastBlocked = p;
     G.used++;
-    const hadLife=GyanCore.useLife();
+    GyanCore.useLife();
     syncGyanBar();
-    if(!hadLife || GyanCore.getState().lives<=0){
-      GyanCore.showRewardModal('life', () => syncGyanBar());
+    if(GyanCore.getState().lives<=0){
+      GyanCore.showRewardModal('life', () => syncGyanBar(), () => play(G.level));
     } else {
       toast(p.lock&&G.total-G.list.length<p.lock?'🔒 '+(p.lock-G.total+G.list.length):t(24));
     }
@@ -267,15 +347,15 @@ function tap(p){
  hud();
  if(!G.list.length)finish(true);else if(G.moves!=null&&G.moves<=0)finish(false,18);
 }
+
 function finish(win,why){
  const me=G;me.end=true;
  setTimeout(()=>{if(G!=me)return;
   if(!win){
     GyanCore.useLife();syncGyanBar();
     if(GyanCore.getState().lives<=0){
-      GyanCore.showRewardModal('life', () => syncGyanBar());
+      GyanCore.showRewardModal('life', () => syncGyanBar(), () => play(me.level));
     }
-    // Task 10: Neeche wala extra Home button hataya (upar header mein Home pehle se hai)
     screen(el('h2',t(why)),btn(t(17),()=>play(me.level),'main'));
     return;
   }
@@ -284,11 +364,15 @@ function finish(win,why){
   GyanCore.addPoints(reward);
   const nextLv=Math.min(TOTAL,me.level+1);
   GyanCore.setLevel('arrow',nextLv);
-  setSpinProg(getSpinProg()+1); // Task 11: +1 progress har level complete par
+  // Task 2: Global 10-Level Spin Counter
+  let spinNote='';
+  if(typeof GyanCore.addSpinProgress==='function'){
+    const res=GyanCore.addSpinProgress(1);
+    if(res.earned)spinNote=' • 🎁 +1 Free Spin!';
+  }
   syncGyanBar();
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.3),i*110));
-  // Task 10: Neeche wala extra Home button hataya, sirf Next button
-  screen(el('h1','★'.repeat(stars)+'☆'.repeat(3-stars)),el('h2',t(15)),el('p','+'+reward+' 🪙'),
+  screen(el('h1','★'.repeat(stars)+'☆'.repeat(3-stars)),el('h2',t(15)),el('p','+'+reward+' 🪙'+spinNote),
    btn(t(16),()=>play(nextLv),'main'))},700)}
 setInterval(()=>{if(!G||G.end||G.time==null||document.hidden)return;if(G.freeze>0)G.freeze--;else if(--G.time<=0)finish(false,19);hud()},1000);
 
@@ -296,7 +380,19 @@ function draw(now){
  requestAnimationFrame(draw);if(!G)return;
  const cv=G.cv,size=Math.min(cv.clientWidth,900)*Math.min(devicePixelRatio,2)|0;if(!size)return;
  if(cv.width!=size)cv.width=cv.height=size;
- const c=cv.getContext('2d'),u=size/G.n;c.clearRect(0,0,size,size);c.lineCap=c.lineJoin='round';
+ const c=cv.getContext('2d');
+ c.setTransform(1,0,0,1,0,0);
+ c.clearRect(0,0,size,size);
+ // Apply Zoom & Pan + Safe Edge Padding (Task 4)
+ const pad=size*0.07;
+ const inner=size-pad*2;
+ const u=inner/G.n;
+ const cx=size/2,cy=size/2;
+ c.translate(cx+viewX,cy+viewY);
+ c.scale(viewScale,viewScale);
+ c.translate(-cx+pad,-cy+pad);
+ c.lineCap=c.lineJoin='round';
+
  const snake=(p,off)=>{
   const path=[...p.cells].reverse(),h=p.cells[0],len=path.length-1;
   const ray=off&&p.path?p.path:[[h[0]+D[p.d][0],h[1]+D[p.d][1]]];path.push(...ray);
@@ -305,28 +401,36 @@ function draw(now){
   const j=Math.min(off+len|0,path.length-2),dx=path[j+1][0]-path[j][0],dy=path[j+1][1]-path[j][1];
   const at=s=>{const i=Math.min(s|0,path.length-2),f=Math.min(1,s-i),a=path[i],b=path[i+1];return[(a[0]+(b[0]-a[0])*f+.5)*u,(a[1]+(b[1]-a[1])*f+.5)*u]};
   const pts=[at(off)];for(let i=(off|0)+1;i<off+len;i++)pts.push(at(i));pts.push(at(off+len));
+  c.save();
   if(p.shake&&now-p.shake<300)c.translate(Math.sin(now/18)*u*.08,0);
   const col=p.lock&&G.total-G.list.length<p.lock?'#8793a8':p.ice?'#d8f6ff':p.color;
   const line=(w,color,alpha)=>{c.globalAlpha=alpha;c.strokeStyle=color;c.lineWidth=w*u;c.beginPath();pts.forEach(q=>c.lineTo(...q));c.stroke()};
-  line(.55,col,p===G.hinted?.5+.4*Math.sin(now/120):.18);line(.26,col,1);line(.07,'#fff',.6);c.globalAlpha=1;
+  // Task 4: Slimmer, cleaner neon arrows
+  line(.34,col,p===G.hinted?.48+.38*Math.sin(now/120):.16);
+  line(.16,col,1);
+  line(.05,'#fff',.65);
+  c.globalAlpha=1;
   const [x,y]=pts.at(-1);c.fillStyle=col;c.beginPath();
-  c.moveTo(x+dx*u*.45,y+dy*u*.45);c.lineTo(x-dy*u*.34,y+dx*u*.34);c.lineTo(x+dy*u*.34,y-dx*u*.34);c.fill();
+  c.moveTo(x+dx*u*.38,y+dy*u*.38);
+  c.lineTo(x-dy*u*.24,y+dx*u*.24);
+  c.lineTo(x+dy*u*.24,y-dx*u*.24);
+  c.fill();
   const icon=p.lock&&G.total-G.list.length<p.lock?'🔒':p.key?'🔑':p.need&&G.list.some(q=>q.key)?'🔒':p.spin?'🔄':p.bomb?'💣':p.ice?'❄️':'';
-  if(icon){c.font=u*.45+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(icon,...pts[0])}
-  c.setTransform(1,0,0,1,0,0);
+  if(icon){c.font=u*.42+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(icon,...pts[0])}
+  c.restore();
   return [x,y];
  };
  for(const k in G.sp){const [a,b]=k.split(',').map(Number),v=G.sp[k];
   if(v=='laser'){c.fillStyle='#ff2d55';c.globalAlpha=.3;c.fillRect((a+.25)*u,b*u,u*.5,u);c.globalAlpha=.7+.3*Math.sin(now/90);c.fillRect((a+.42)*u,b*u,u*.16,u);c.globalAlpha=1}
-  else if(v[0]=='#'){c.fillStyle=v;c.globalAlpha=.35;c.fillRect(a*u,b*u,u,u);c.globalAlpha=1;c.strokeStyle=v;c.lineWidth=u*.1;c.strokeRect((a+.05)*u,(b+.05)*u,u*.9,u*.9)}
-  else if(v=='O'||v=='switch'){c.font=u*.8+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(v=='O'?'🌀':'🔘',(a+.5)*u,(b+.55)*u)}
-  else if(v=='bomb'){c.font=u*(.95+.12*Math.sin(now/180))+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('💣',(a+.5)*u,(b+.55)*u)}
-  else if(v=='box'){c.fillStyle='#7b3ff2';c.fillRect(a*u,b*u,u,u);c.font=u*.7+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('🎁',(a+.5)*u,(b+.55)*u)}
+  else if(v[0]=='#'){c.fillStyle=v;c.globalAlpha=.35;c.fillRect(a*u,b*u,u,u);c.globalAlpha=1;c.strokeStyle=v;c.lineWidth=u*.09;c.strokeRect((a+.05)*u,(b+.05)*u,u*.9,u*.9)}
+  else if(v=='O'||v=='switch'){c.font=u*.76+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(v=='O'?'🌀':'🔘',(a+.5)*u,(b+.55)*u)}
+  else if(v=='bomb'){c.font=u*(.9+.12*Math.sin(now/180))+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('💣',(a+.5)*u,(b+.55)*u)}
+  else if(v=='box'){c.fillStyle='#7b3ff2';c.fillRect(a*u,b*u,u,u);c.font=u*.68+'px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText('🎁',(a+.5)*u,(b+.55)*u)}
   else{c.save();c.translate((a+.5)*u,(b+.5)*u);c.rotate(v=='/'?-Math.PI/4:Math.PI/4);
-   const l=u*.62,shine=Math.sin(now/400+a+b)*l*.8,gr=c.createLinearGradient(-l,0,l,0);
+   const l=u*.58,shine=Math.sin(now/400+a+b)*l*.8,gr=c.createLinearGradient(-l,0,l,0);
    gr.addColorStop(0,'#4fc3ff');gr.addColorStop(.5,'#f4fdff');gr.addColorStop(1,'#b07bff');c.lineCap='round';
    const bar=(w,col,al,x1=-l,x2=l)=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=u*w;c.beginPath();c.moveTo(x1,0);c.lineTo(x2,0);c.stroke()};
-   bar(.5,'#7fdcff',.22);bar(.28,'#ffd76a',1);bar(.18,gr,1);bar(.06,'#fff',.9,shine-u*.1,shine+u*.1);c.restore()}}
+   bar(.44,'#7fdcff',.22);bar(.24,'#ffd76a',1);bar(.15,gr,1);bar(.05,'#fff',.9,shine-u*.1,shine+u*.1);c.restore()}}
  G.list.forEach(p=>snake(p,0));
  G.fly=G.fly.filter(f=>{const off=((now-f.at)/110)**1.5;if(off>(f.p.path?f.p.path.length:0)+G.n+f.p.cells.length)return false;
   const [x,y]=snake(f.p,Math.max(0,off||0));
