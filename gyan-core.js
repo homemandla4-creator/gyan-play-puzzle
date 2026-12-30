@@ -73,6 +73,7 @@ window.GyanCore = (function () {
       points: 100,
       todayPoints: 0,
       todayDate: todayStr(),
+      claimedBonusPoints: 0,
       hints: 3,
       lives: 3,
       freeSpins: 0,
@@ -132,6 +133,7 @@ window.GyanCore = (function () {
       }
       if (typeof s.freeSpins !== 'number') s.freeSpins = 0;
       if (typeof s.spinProgress !== 'number') s.spinProgress = 0;
+      if (typeof s.claimedBonusPoints !== 'number') s.claimedBonusPoints = 0;
       return s;
     } catch (e) {
       return defaultState();
@@ -166,12 +168,29 @@ window.GyanCore = (function () {
         data.config.Life_Cost = 200;
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
 
+        let changed = false;
+
+        // Free Spin sync
         if (typeof data.myFreeSpins === 'number' && data.myFreeSpins > s.freeSpins) {
           s.freeSpins = data.myFreeSpins;
-          saveState(s);
+          changed = true;
         }
 
-        if (localStorage.getItem(REF_KEY)) pushScore();
+        // Safe Bonus Points sync (sirf naya badha hua bonus ek baar judega)
+        if (typeof data.myBonusPoints === 'number' && data.myBonusPoints > s.claimedBonusPoints) {
+          const diff = data.myBonusPoints - s.claimedBonusPoints;
+          s.claimedBonusPoints = data.myBonusPoints;
+          s.points += diff;
+          s.todayPoints += diff;
+          changed = true;
+        }
+
+        if (changed) {
+          saveState(s);
+          pushScore();
+        } else if (localStorage.getItem(REF_KEY)) {
+          pushScore();
+        }
         return data;
       }
     } catch (e) {}
@@ -182,6 +201,7 @@ window.GyanCore = (function () {
     if (!navigator.onLine) return;
     const s = getState();
     const refBy = localStorage.getItem(REF_KEY) || '';
+    const lv = s.levels || {};
     try {
       await fetch(API_URL, {
         method: 'POST',
@@ -194,6 +214,10 @@ window.GyanCore = (function () {
           today: s.todayPoints,
           all: s.points,
           freeSpins: s.freeSpins || 0,
+          arrowLv: lv.arrow || 1,
+          colorLv: lv.color || 1,
+          screwLv: lv.screw || 1,
+          layerLv: lv.layer || 1,
           refBy: refBy
         })
       });
@@ -203,6 +227,7 @@ window.GyanCore = (function () {
   async function sendHeartbeat(playMinutes) {
     if (!navigator.onLine) return;
     const s = getState();
+    const lv = s.levels || {};
     try {
       await fetch(API_URL, {
         method: 'POST',
@@ -214,7 +239,11 @@ window.GyanCore = (function () {
           name: s.playerName || s.playerId,
           playMinutes: Number(playMinutes) || 0,
           today: s.todayPoints,
-          all: s.points
+          all: s.points,
+          arrowLv: lv.arrow || 1,
+          colorLv: lv.color || 1,
+          screwLv: lv.screw || 1,
+          layerLv: lv.layer || 1
         })
       });
     } catch (e) {}
@@ -337,6 +366,7 @@ window.GyanCore = (function () {
     const s = getState();
     s.levels[gameKey] = Math.max(s.levels[gameKey] || 1, lvl);
     saveState(s);
+    pushScore();
   }
 
   function updateFreeLifeButton() {
@@ -384,7 +414,6 @@ window.GyanCore = (function () {
     mountFreeLifeButton();
   }
 
-  // Rewarded Ad Modal (supports 'hint' 20s, 'life' 20s, and 'slot' 40s)
   function showRewardModal(type, onDone, onRestart) {
     const old = document.getElementById('gyan-ad-modal');
     if (old) old.remove();
@@ -451,7 +480,7 @@ window.GyanCore = (function () {
         let left = adDuration;
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:13px;font-weight:800;color:#ffd23f;">⏳ Ad चल रहा hai: <b id="g-sec">${left}</b>s</span>
+            <span style="font-size:13px;font-weight:800;color:#ffd23f;">⏳ Ad चल रहा है: <b id="g-sec">${left}</b>s</span>
             <button id="g-ad-cancel" disabled style="display:none;border:0;background:#243366;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✕</button>
           </div>
           <div style="width:100%;height:340px;background:#fff;border-radius:12px;overflow:hidden;">
