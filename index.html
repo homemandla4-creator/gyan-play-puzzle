@@ -92,7 +92,6 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
       <p id="heroSub">4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
     </div>
     <div class="hero-acts">
-      <!-- Task 8: Download / Install App button -->
       <button type="button" class="pill btn" id="bDownload" title="Download App">⬇️</button>
       <button type="button" class="pill btn" id="bSet">⚙️</button>
     </div>
@@ -136,7 +135,6 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
       <button type="button" class="tab" id="tAll">All Time (कुल)</button>
     </div>
     <div id="lbListWrap"><div id="lbList"></div></div>
-    <!-- Task 6: Top 5 / Expand toggle -->
     <button type="button" class="lb-toggle" id="lbToggle" style="display:none">▼ सभी खिलाड़ी देखें</button>
   </div>
 </main>
@@ -180,7 +178,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   </div>
 </div>
 
-<!-- Settings Modal (Task 11: Support removed + Task 8: Same ID Sync) -->
+<!-- Settings Modal -->
 <div class="modal" id="mSet">
   <div class="mcard">
     <h3 id="setHeading">⚙️ सेटिंग्स</h3>
@@ -204,20 +202,20 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 <script>
 const $ = s => document.querySelector(s);
 let lbMode = 'today';
-let lbExpanded = false; // Task 6
+let lbExpanded = false;
 let tempPhoto = '';
 let wheelDeg = 0;
 let spinning = false;
 let sessionStartMs = Date.now();
-let deferredPrompt = null; // Task 8 PWA Install
+let deferredPrompt = null;
 
-// Task 1: Updated Spin Wheel — 10 Coins hatakar 2 Life joda gaya (6 mein se 3 Life/Hint)
+// सीधे साफ़ टेक्स्ट लेबल: 2 Hint, 2 Life, 1 Life
 const WHEEL_ITEMS = [
   { label: '20 🪙', col: '#ff4f8b', type: 'pts', val: 20 },
-  { label: '1 ❤️', col: '#ff5c45', type: 'life', val: 1 },
-  { label: '1 💡', col: '#ffd23f', type: 'hint', val: 1 },
+  { label: '1 Life', col: '#ff5c45', type: 'life', val: 1 },
+  { label: '2 Hint', col: '#ffd23f', type: 'hint', val: 2 },
   { label: '15 🪙', col: '#3ddc84', type: 'pts', val: 15 },
-  { label: '2 ❤️', col: '#3d8bff', type: 'life', val: 2 },
+  { label: '2 Life', col: '#3d8bff', type: 'life', val: 2 },
   { label: '25 🪙', col: '#a04dff', type: 'pts', val: 25 }
 ];
 
@@ -291,7 +289,7 @@ function isPlayerOnline(lastActiveStr) {
   if (!lastActiveStr) return false;
   const ms = Date.parse(lastActiveStr);
   if (!ms) return false;
-  return (Date.now() - ms) <= 15 * 60 * 1000; // Task 4: 15 min online window
+  return (Date.now() - ms) <= 15 * 60 * 1000;
 }
 
 function renderLeaderboard() {
@@ -328,7 +326,6 @@ function renderLeaderboard() {
   const toggleBtn = $('#lbToggle');
   box.innerHTML = '';
 
-  // Task 6: Default Top 5, baaki expand button se
   const showList = lbExpanded ? list : list.slice(0, 5);
   showList.forEach((r, i) => {
     const row = document.createElement('div');
@@ -380,7 +377,7 @@ function drawWheel() {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#111';
     ctx.font = 'bold 20px system-ui, sans-serif';
-    ctx.fillText(it.label, r - 20, 7);
+    ctx.fillText(it.label, r - 18, 7);
     ctx.restore();
   });
 
@@ -404,7 +401,6 @@ function shareInvite() {
   toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 + 1 Free Spin मिलेंगे।');
 }
 
-// Task 8: Download / Install App button
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredPrompt = e;
@@ -420,7 +416,6 @@ $('#bDownload').onclick = async () => {
   }
 };
 
-// Task 8: Same ID Sync
 $('#bSyncId').onclick = () => {
   const newId = ($('#syncIdInp').value || '').trim();
   if (!newId) { toast('सही Player ID लिखें!'); return; }
@@ -434,7 +429,6 @@ $('#bSyncId').onclick = () => {
   });
 };
 
-// 10-minute lightweight heartbeat for Google Sheet (Task 4)
 function sendHeartbeat(isLeaving) {
   const now = Date.now();
   const mins = Math.max(0, Math.round((now - sessionStartMs) / 60000));
@@ -449,7 +443,6 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') sendHeartbeat(true);
 });
 
-// Events
 $('#sHint').onclick = () => GyanCore.showRewardModal('hint', () => renderUI());
 $('#sLife').onclick = () => GyanCore.showRewardModal('life', () => renderUI());
 $('#bDaily').onclick = () => {
@@ -493,7 +486,6 @@ $('#bInvite').onclick = shareInvite;
 $('#tToday').onclick = () => { lbMode = 'today'; $('#tToday').classList.add('on'); $('#tAll').classList.remove('on'); renderLeaderboard(); };
 $('#tAll').onclick = () => { lbMode = 'all'; $('#tAll').classList.add('on'); $('#tToday').classList.remove('on'); renderLeaderboard(); };
 
-// Profile Edit
 $('#bProf').onclick = () => {
   const s = GyanCore.getState();
   tempPhoto = s.playerPhoto || '';
@@ -519,7 +511,6 @@ $('#pSave').onclick = () => {
   renderUI();
 };
 
-// Settings
 $('#bSet').onclick = () => openM('mSet');
 $('#sLang').onclick = () => {
   const s = GyanCore.getState();
@@ -530,7 +521,6 @@ $('#sLang').onclick = () => {
 $('#sSnd').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ sound: s.settings.sound === false }); renderUI(); };
 $('#sVib').onclick = () => { const s = GyanCore.getState(); GyanCore.saveSettings({ vibration: s.settings.vibration === false }); renderUI(); };
 
-// One-time fix to swap corrupted localStorage todayPoints & points
 if (!localStorage.getItem('gyan_swapped_fix_v1')) {
   const st = GyanCore.getState();
   if (st.todayPoints > st.points) {
@@ -546,7 +536,6 @@ if (!localStorage.getItem('gyan_swapped_fix_v1')) {
 renderUI();
 GyanCore.syncFromSheet().then(() => renderUI());
 
-// Auto-Update Banner
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => {
