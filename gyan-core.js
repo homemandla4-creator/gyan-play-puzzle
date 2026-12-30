@@ -4,7 +4,6 @@ window.GyanCore = (function () {
   const REF_KEY = 'gyan_play_puzzle_ref_by';
   const ID_KEY = 'gyan_player_id';
   const COOKIE_ID_KEY = 'gyan_player_id';
-  const PENDING_BONUS_KEY = 'gyan_pending_bonus_popup';
   const MAX_AD_LIVES = 20;
   const API_URL = 'https://script.google.com/macros/s/AKfycbwnG_whtbiwNLWPhJ5_BZKkQFrqwxLTbJfSyYdWMjR3fFVC1RG--p2AsYnR7gIvYXkK/exec';
 
@@ -75,6 +74,7 @@ window.GyanCore = (function () {
       todayPoints: 0,
       todayDate: todayStr(),
       claimedBonusPoints: 0,
+      pendingBonusPoints: 0,
       hints: 3,
       lives: 3,
       freeSpins: 0,
@@ -135,6 +135,7 @@ window.GyanCore = (function () {
       if (typeof s.freeSpins !== 'number') s.freeSpins = 0;
       if (typeof s.spinProgress !== 'number') s.spinProgress = 0;
       if (typeof s.claimedBonusPoints !== 'number') s.claimedBonusPoints = 0;
+      if (typeof s.pendingBonusPoints !== 'number') s.pendingBonusPoints = 0;
       return s;
     } catch (e) {
       return defaultState();
@@ -148,6 +149,7 @@ window.GyanCore = (function () {
     }
     localStorage.setItem(KEY, JSON.stringify(s));
     updateFreeLifeButton();
+    updateGiftBonusButton();
   }
 
   function saveProfile(name, photo) {
@@ -158,46 +160,97 @@ window.GyanCore = (function () {
     pushScore();
   }
 
-  // नया बोनस मिलने पर सुंदर पॉप-अप (अगर पेज लोड न हुआ हो तो इंतज़ार करेगा)
-  function showBonusPopup(amount) {
-    const val = Number(amount) || 0;
-    if (val > 0) {
-      try { localStorage.setItem(PENDING_BONUS_KEY, String(val)); } catch (e) {}
-    }
+  // बोनस क्लेम करने का पॉप-अप (जब खिलाड़ी खुद 🎁 बटन पर टच करेगा)
+  function openBonusGiftModal() {
+    const s = getState();
+    const pending = Number(s.pendingBonusPoints || 0);
+    const old = document.getElementById('gyan-bonus-popup');
+    if (old) old.remove();
 
-    function renderNow() {
-      try {
-        if (!document.body) return;
-        const pending = Number(localStorage.getItem(PENDING_BONUS_KEY) || 0);
-        if (pending <= 0) return;
-        if (document.getElementById('gyan-bonus-popup')) return;
+    const wrap = document.createElement('div');
+    wrap.id = 'gyan-bonus-popup';
+    wrap.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(5,8,24,.9);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
 
-        const wrap = document.createElement('div');
-        wrap.id = 'gyan-bonus-popup';
-        wrap.style.cssText = 'position:fixed;inset:0;z-index:999999;background:rgba(5,8,24,.9);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
-        wrap.innerHTML = `
-          <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#2f1860);border:2px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
-            <div style="font-size:48px;margin-bottom:6px;">🎉</div>
-            <h3 style="margin:0 0 8px;font-size:21px;color:#ffd23f;">बधाई हो! बोनस मिला!</h3>
-            <p style="margin:0 0 16px;font-size:14px;color:#dbe6ff;line-height:1.5;">
-              आपके बढ़िया गेम खेलने के लिए इनाम में आपको <b style="color:#ffd23f;font-size:20px;">+${pending} 🪙</b> मिले हैं!
-            </p>
-            <button id="g-bonus-ok" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;">ठीक है, धन्यवाद!</button>
-          </div>
-        `;
-        document.body.appendChild(wrap);
-        wrap.querySelector('#g-bonus-ok').onclick = () => {
-          try { localStorage.removeItem(PENDING_BONUS_KEY); } catch (e) {}
-          wrap.remove();
-        };
-      } catch (e) {}
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', renderNow);
+    if (pending > 0) {
+      wrap.innerHTML = `
+        <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#2f1860);border:2px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
+          <div style="font-size:52px;margin-bottom:6px;">🎁</div>
+          <h3 style="margin:0 0 8px;font-size:21px;color:#ffd23f;">आपको बोनस इनाम मिला है!</h3>
+          <p style="margin:0 0 16px;font-size:14px;color:#dbe6ff;line-height:1.5;">
+            बढ़िया गेम खेलने के लिए आपके पास <b style="color:#ffd23f;font-size:22px;">+${pending} 🪙</b> बोनस जमा है।
+          </p>
+          <button id="g-bonus-claim" style="width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:900;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">✨ Claim करें (+${pending} 🪙)</button>
+          <button id="g-bonus-close" style="width:100%;border:0;border-radius:14px;padding:10px;font-size:13px;font-weight:700;background:#243366;color:#dbe6ff;cursor:pointer;">बाद में लें</button>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+      wrap.querySelector('#g-bonus-claim').onclick = () => {
+        const cur = getState();
+        const amt = Number(cur.pendingBonusPoints || 0);
+        if (amt > 0) {
+          cur.claimedBonusPoints = Number(cur.claimedBonusPoints || 0) + amt;
+          cur.points = Number(cur.points || 0) + amt;
+          cur.todayPoints = Number(cur.todayPoints || 0) + amt;
+          cur.pendingBonusPoints = 0;
+          saveState(cur);
+          pushScore();
+          if (typeof window.syncGyanHUD === 'function') window.syncGyanHUD();
+          if (typeof window.renderStats === 'function') window.renderStats();
+          if (typeof window.renderLeaderboard === 'function') window.renderLeaderboard();
+        }
+        wrap.remove();
+      };
+      wrap.querySelector('#g-bonus-close').onclick = () => wrap.remove();
     } else {
-      renderNow();
+      wrap.innerHTML = `
+        <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#221a4d);border:1px solid rgba(255,255,255,.25);border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
+          <div style="font-size:44px;margin-bottom:6px;">🎁</div>
+          <h3 style="margin:0 0 8px;font-size:19px;color:#ffd23f;">अभी कोई नया बोनस नहीं</h3>
+          <p style="margin:0 0 16px;font-size:13px;color:#b8c7f5;line-height:1.5;">
+            रोज़ ज़्यादा लेवल खेलें! हर रात 12 बजे आपके लेवल के हिसाब से यहाँ नया बोनस इनाम आएगा।<br><br>
+            <b>5–9 Lv:</b> +15 🪙 | <b>10–19 Lv:</b> +35 🪙<br>
+            <b>20–34 Lv:</b> +65 🪙 | <b>35+ Lv:</b> +100 🪙 + 1 Spin
+          </p>
+          <button id="g-bonus-close" style="width:100%;border:0;border-radius:14px;padding:11px;font-size:14px;font-weight:800;background:#2e4180;color:#fff;cursor:pointer;">ठीक है</button>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+      wrap.querySelector('#g-bonus-close').onclick = () => wrap.remove();
     }
+  }
+
+  function updateGiftBonusButton() {
+    const btn = document.getElementById('gyan-gift-bonus-btn');
+    if (!btn) return;
+    const pending = Number(getState().pendingBonusPoints || 0);
+    if (pending > 0) {
+      btn.textContent = '🎁 +' + pending;
+      btn.style.background = 'linear-gradient(135deg,#ffd23f,#ff9f1c)';
+      btn.style.color = '#2b1a00';
+      btn.style.borderColor = '#fff';
+      btn.style.boxShadow = '0 0 14px rgba(255,210,63,0.9)';
+    } else {
+      btn.textContent = '🎁 Gift';
+      btn.style.background = 'linear-gradient(135deg,#1d2e6b,#3c1d70)';
+      btn.style.color = '#dbe6ff';
+      btn.style.borderColor = 'rgba(255,210,63,.5)';
+      btn.style.boxShadow = '0 4px 12px rgba(0,0,0,.35)';
+    }
+  }
+
+  function mountGiftBonusButton() {
+    try {
+      if (document.getElementById('gyan-gift-bonus-btn')) return;
+      const btn = document.createElement('button');
+      btn.id = 'gyan-gift-bonus-btn';
+      btn.type = 'button';
+      const p = (location.pathname || '').toLowerCase();
+      const isHome = p.endsWith('/') || p.endsWith('/index.html') || p === '';
+      btn.style.cssText = 'position:fixed;top:calc(env(safe-area-inset-top,0px) + ' + (isHome ? '58px' : '96px') + ');right:10px;z-index:46;border:1px solid rgba(255,210,63,.5);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:900;cursor:pointer;';
+      btn.onclick = openBonusGiftModal;
+      document.body.appendChild(btn);
+      updateGiftBonusButton();
+    } catch (e) {}
   }
 
   async function syncFromSheet() {
@@ -212,29 +265,27 @@ window.GyanCore = (function () {
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
 
         let changed = false;
-        let newlyAwardedBonus = 0;
 
         if (typeof data.myFreeSpins === 'number' && data.myFreeSpins > s.freeSpins) {
           s.freeSpins = data.myFreeSpins;
           changed = true;
         }
 
-        if (typeof data.myBonusPoints === 'number' && data.myBonusPoints > s.claimedBonusPoints) {
-          const diff = data.myBonusPoints - s.claimedBonusPoints;
-          s.claimedBonusPoints = data.myBonusPoints;
-          s.points += diff;
-          s.todayPoints += diff;
-          newlyAwardedBonus = diff;
-          changed = true;
+        // अब बोनस अपने-आप स्कोर में नहीं जुड़ेगा—सिर्फ़ 🎁 बटन में पेंडिंग रहेगा
+        if (typeof data.myBonusPoints === 'number') {
+          const totalFromSheet = data.myBonusPoints;
+          const alreadyClaimed = Number(s.claimedBonusPoints || 0);
+          const pending = Math.max(0, totalFromSheet - alreadyClaimed);
+          if (pending !== Number(s.pendingBonusPoints || 0)) {
+            s.pendingBonusPoints = pending;
+            changed = true;
+          }
         }
 
         if (changed) {
           saveState(s);
-          pushScore();
-          if (newlyAwardedBonus > 0) {
-            showBonusPopup(newlyAwardedBonus);
-          }
-        } else if (localStorage.getItem(REF_KEY)) {
+        }
+        if (localStorage.getItem(REF_KEY)) {
           pushScore();
         }
         return data;
@@ -455,16 +506,14 @@ window.GyanCore = (function () {
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', mountFreeLifeButton);
+    document.addEventListener('DOMContentLoaded', () => {
+      mountFreeLifeButton();
+      mountGiftBonusButton();
+    });
   } else {
     mountFreeLifeButton();
+    mountGiftBonusButton();
   }
-
-  // अगर कोई पुराना अनदेखा बोनस पेंडिंग हो तो खुलते ही दिखाएँ
-  try {
-    const pBonus = Number(localStorage.getItem(PENDING_BONUS_KEY) || 0);
-    if (pBonus > 0) showBonusPopup(pBonus);
-  } catch (e) {}
 
   function showRewardModal(type, onDone, onRestart) {
     const old = document.getElementById('gyan-ad-modal');
@@ -568,6 +617,6 @@ window.GyanCore = (function () {
     sendHeartbeat, addPoints, spendPoints, addHints, useHint, addLives, useLife,
     addFreeSpins, useFreeSpin, getSpinProgress, addSpinProgress,
     saveSettings, claimDailyReward, canSpinToday, markSpunToday,
-    setLevel, showRewardModal, updateFreeLifeButton, showBonusPopup, MAX_AD_LIVES
+    setLevel, showRewardModal, updateFreeLifeButton, updateGiftBonusButton, openBonusGiftModal, MAX_AD_LIVES
   };
 })();
