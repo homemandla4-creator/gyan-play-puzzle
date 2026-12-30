@@ -4,10 +4,9 @@ window.GyanCore = (function () {
   const REF_KEY = 'gyan_play_puzzle_ref_by';
   const ID_KEY = 'gyan_player_id';
   const COOKIE_ID_KEY = 'gyan_player_id';
-  const MAX_AD_LIVES = 20; // Task 6: Ek baar mein max 20 life cap
+  const MAX_AD_LIVES = 20;
   const API_URL = 'https://script.google.com/macros/s/AKfycbwnG_whtbiwNLWPhJ5_BZKkQFrqwxLTbJfSyYdWMjR3fFVC1RG--p2AsYnR7gIvYXkK/exec';
 
-  // Cookie helpers (One Device = One ID backup)
   function setCookie(name, value, days) {
     try {
       const d = new Date();
@@ -28,7 +27,6 @@ window.GyanCore = (function () {
     return '';
   }
 
-  // Pin Player ID in localStorage + Cookie
   function getPinnedPlayerId() {
     let id = '';
     try { id = localStorage.getItem(ID_KEY) || ''; } catch (e) {}
@@ -51,7 +49,6 @@ window.GyanCore = (function () {
     return id;
   }
 
-  // URL se ?ref=GP-XXXX pakad kar save karein
   (function captureRef() {
     try {
       const p = new URLSearchParams(location.search);
@@ -79,7 +76,7 @@ window.GyanCore = (function () {
       hints: 3,
       lives: 3,
       freeSpins: 0,
-      spinProgress: 0, // Task 2: Global 10-level spin counter (0 to 9)
+      spinProgress: 0,
       dailyDay: 0,
       lastDaily: '',
       lastSpinDate: '',
@@ -147,7 +144,7 @@ window.GyanCore = (function () {
       setCookie(COOKIE_ID_KEY, s.playerId, 365);
     }
     localStorage.setItem(KEY, JSON.stringify(s));
-    updateFreeLifeButton(); // Task 6: Life badalne par button sync rakhein
+    updateFreeLifeButton();
   }
 
   function saveProfile(name, photo) {
@@ -285,7 +282,6 @@ window.GyanCore = (function () {
     return true;
   }
 
-  // Task 2: Global 10-Level Spin Counter (Charon games mein shared)
   function getSpinProgress() {
     return Number(getState().spinProgress || 0);
   }
@@ -343,7 +339,6 @@ window.GyanCore = (function () {
     saveState(s);
   }
 
-  // Task 6: Permanent Free Life Button (Settings ke neeche, Max 20/20 cap)
   function updateFreeLifeButton() {
     const btn = document.getElementById('gyan-free-life-btn');
     if (!btn) return;
@@ -360,7 +355,6 @@ window.GyanCore = (function () {
   function mountFreeLifeButton() {
     try {
       const p = (location.pathname || '').toLowerCase();
-      // Home page (index.html) par na lagayein, sirf 4 games mein lagayein
       if (p.endsWith('/') || p.endsWith('/index.html') || p === '') return;
       if (document.getElementById('gyan-free-life-btn')) return;
 
@@ -390,20 +384,27 @@ window.GyanCore = (function () {
     mountFreeLifeButton();
   }
 
-  // Task 6 & 9: 20 sec Rewarded Ad Popup (+ optional onRestart for Life 0)
+  // Rewarded Ad Modal (supports 'hint' 20s, 'life' 20s, and 'slot' 40s)
   function showRewardModal(type, onDone, onRestart) {
     const old = document.getElementById('gyan-ad-modal');
     if (old) old.remove();
 
     const rem = getRemoteData();
-    const cost = type === 'hint' ? 100 : 200;
-    const label = type === 'hint' ? '💡 Hint' : '❤️ Life';
+    const isSlot = type === 'slot';
+    const adDuration = isSlot ? 40 : 20;
+    const cost = type === 'hint' ? 100 : (isSlot ? 150 : 200);
+    const label = type === 'hint' ? '💡 Hint' : (isSlot ? '🔩 +1 Slot' : '❤️ Life');
     const adObj = rem.adConfig && rem.adConfig.Adsterra_Rewarded;
     const adLink = (adObj && adObj.code && adObj.code.startsWith('http'))
       ? adObj.code
       : 'https://araplhn.org/4/c915a80df7dda7ef03d326dd6ef26414';
     const adOn = !adObj || adObj.status === 'ON';
-    const heading = (type === 'life' && getState().lives <= 0) ? 'आज की लाइफ़ खत्म! ❤️' : (label + ' खत्म!');
+    const heading = isSlot
+      ? 'पार्किंग फुल हो गई! (Full!)'
+      : (type === 'life' && getState().lives <= 0 ? 'आज की लाइफ़ खत्म! ❤️' : (label + ' खत्म!'));
+    const msgText = isSlot
+      ? '+1 खाली पार्किंग स्लॉट खोलने के लिए ' + adDuration + ' sec का Ad देखें ताकि आप आगे खेल सकें!'
+      : '+1 ' + label + ' लेने के लिए ' + adDuration + ' sec का Ad देखें या Coins इस्तेमाल करें।';
 
     const wrap = document.createElement('div');
     wrap.id = 'gyan-ad-modal';
@@ -411,9 +412,9 @@ window.GyanCore = (function () {
     wrap.innerHTML = `
       <div id="g-ad-box" style="width:100%;max-width:360px;background:#162044;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.6);">
         <h3 style="margin:0 0 8px;font-size:20px;">${heading}</h3>
-        <p id="g-ad-msg" style="margin:0 0 14px;font-size:13px;color:#b8c7f5;">+1 ${label} लेने के लिए 20 sec का Ad देखें या Coins इस्तेमाल करें।</p>
-        ${adOn ? `<button id="g-ad-watch" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad (20 sec) → +1 ${label}</button>` : ''}
-        <button id="g-ad-buy" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#00e5ff,#0088ff);color:#041e36;cursor:pointer;margin-bottom:8px;">🪙 ${cost} Coins → +1 ${label}</button>
+        <p id="g-ad-msg" style="margin:0 0 14px;font-size:13px;color:#b8c7f5;">${msgText}</p>
+        ${adOn ? `<button id="g-ad-watch" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;margin-bottom:8px;">🎬 Watch Ad (${adDuration} sec) → ${label}</button>` : ''}
+        <button id="g-ad-buy" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:800;background:linear-gradient(135deg,#00e5ff,#0088ff);color:#041e36;cursor:pointer;margin-bottom:8px;">🪙 ${cost} Coins → ${label}</button>
         ${onRestart ? `<button id="g-ad-restart" style="width:100%;border:0;border-radius:14px;padding:11px;font-size:14px;font-weight:800;background:#3a4f8c;color:#fff;cursor:pointer;margin-bottom:8px;">🔄 Restart Level</button>` : ''}
         <button id="g-ad-close" style="width:100%;border:0;border-radius:14px;padding:10px;font-size:13px;font-weight:700;background:#243366;color:#dbe6ff;cursor:pointer;">बंद करें</button>
       </div>
@@ -434,7 +435,8 @@ window.GyanCore = (function () {
 
     wrap.querySelector('#g-ad-buy').onclick = () => {
       if (spendPoints(cost)) {
-        if (type === 'hint') addHints(1); else addLives(1);
+        if (type === 'hint') addHints(1);
+        else if (type === 'life') addLives(1);
         close();
         if (onDone) onDone(true);
       } else {
@@ -446,16 +448,16 @@ window.GyanCore = (function () {
     if (wBtn) {
       wBtn.onclick = () => {
         const box = wrap.querySelector('#g-ad-box');
-        let left = 20;
+        let left = adDuration;
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:13px;font-weight:800;color:#ffd23f;">⏳ Ad चल रहा है: <b id="g-sec">${left}</b>s</span>
+            <span style="font-size:13px;font-weight:800;color:#ffd23f;">⏳ Ad चल रहा hai: <b id="g-sec">${left}</b>s</span>
             <button id="g-ad-cancel" disabled style="display:none;border:0;background:#243366;color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">✕</button>
           </div>
           <div style="width:100%;height:340px;background:#fff;border-radius:12px;overflow:hidden;">
             <iframe src="${adLink}" style="width:100%;height:100%;border:0;" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
           </div>
-          <p style="margin:8px 0 0;font-size:11px;color:#b8c7f5;">20 second बाद Ad अपने आप बंद होकर +1 ${label} मिल जाएगा</p>
+          <p style="margin:8px 0 0;font-size:11px;color:#b8c7f5;">${adDuration} second बाद Ad अपने आप बंद होकर ${label} मिल जाएगा</p>
         `;
 
         const cancelBtn = box.querySelector('#g-ad-cancel');
@@ -470,7 +472,8 @@ window.GyanCore = (function () {
             clearInterval(timer);
             cancelBtn.disabled = false;
             cancelBtn.style.display = 'inline-block';
-            if (type === 'hint') addHints(1); else addLives(1);
+            if (type === 'hint') addHints(1);
+            else if (type === 'life') addLives(1);
             close();
             if (onDone) onDone(true);
           }
