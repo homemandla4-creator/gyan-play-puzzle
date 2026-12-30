@@ -6,7 +6,6 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1464;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:800;color:#fff;touch-action:manipulation}
 #c{position:fixed;inset:0;touch-action:none}
 .hide{display:none!important}
-/* Task 10: z-index 50 taaki modal (z-index 30) ke upar bhi ← Home saaf dikhe aur clickable rahe */
 #gyan-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:5px;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 8px;background:rgba(15,10,55,.96);border-bottom:1px solid rgba(255,255,255,.15)}
 #gyan-bar a{text-decoration:none;background:rgba(255,255,255,.14);border:1px solid #7cf7ff;color:#fff;padding:6px 9px;border-radius:10px;font-size:11px;font-weight:800;white-space:nowrap}
 .g-mid{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:800;color:#7cf7ff;white-space:nowrap}
@@ -25,11 +24,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1464;font-family:ui
 #wStars i.on{color:#ffd23f;text-shadow:0 0 20px #ffb020}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#2b1a7a;padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;font-size:13px;z-index:60}
 #toast.on{opacity:1}
-/* Task 11: Corner 10-Level Spin Badge */
 #spin-fab{position:fixed;right:12px;bottom:14px;z-index:25;background:rgba(15,10,55,.95);border:2px solid #ffd23f;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #spin-fab.ready{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;animation:pulseSpin 1.1s infinite}
 @keyframes pulseSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-/* Task 11: Quick In-Game Settings Modal */
 #set-modal{position:fixed;inset:0;background:rgba(8,4,40,.85);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 #set-modal.on{display:flex}
 .set-card{width:100%;max-width:300px;background:#1b1464;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;text-align:center}
@@ -52,14 +49,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1b1464;font-family:ui
   </div>
 </div>
 <canvas id="c"></canvas>
-<!-- Task 10: Neeche wala extra Home button hataya (upar header mein Home pehle se hai) -->
 <section id="win" class="scr modal hide"><div class="card"><h2 id="wTitle">Level Complete!</h2><div id="wStars"><i>★</i><i>★</i><i>★</i></div><p id="wInfo"></p><button id="bNext" class="btn hero">Next Level</button></div></section>
 <section id="over" class="scr modal hide"><div class="card"><h2>No Moves Left</h2><button id="oTube" class="btn hero">＋ Extra Tube (30🪙)</button><button id="oRestart" class="btn glass">Restart</button></div></section>
 
-<!-- Task 11: Corner 10-level Free Spin progress -->
 <button type="button" id="spin-fab">🎡 0/10</button>
 
-<!-- Task 11: In-Game Settings Modal (No Support button) -->
 <div id="set-modal">
   <div class="set-card">
     <h3>⚙️ सेटिंग्स</h3>
@@ -80,10 +74,11 @@ const TUBE_STYLE={rim:'#ffffff',edge:'rgba(255,255,255,.65)',tint:'rgba(180,220,
 
 let gc=GyanCore.getState();
 let S={unlocked:gc.levels.color||1,sfx:gc.settings.sound!==false,music:gc.settings.sound!==false&&gc.settings.music!==false,vib:gc.settings.vibration!==false};
-const SPIN_PROG_KEY='gyan_spin_10_progress';
 
-function getSpinProg(){return Number(localStorage.getItem(SPIN_PROG_KEY)||0)}
-function setSpinProg(v){localStorage.setItem(SPIN_PROG_KEY,String(Math.max(0,v)));updateSpinFab()}
+// Task 2: Global 10-Level Spin Progress from GyanCore
+function getSpinProg(){
+  return typeof GyanCore.getSpinProgress==='function' ? GyanCore.getSpinProgress() : 0;
+}
 function updateSpinFab(){
   const p=getSpinProg(),fab=$('#spin-fab');
   if(!fab)return;
@@ -92,17 +87,15 @@ function updateSpinFab(){
 }
 $('#spin-fab').onclick=()=>{
   const p=getSpinProg();
-  if(p>=10){
-    if(typeof GyanCore.addFreeSpins==='function')GyanCore.addFreeSpins(1);
-    setSpinProg(p-10);
-    toast('🎉 +1 Free Spin मिला! Home पेज पर Daily Spin से घुमाएँ।');
+  const fs=Number(GyanCore.getState().freeSpins||0);
+  if(fs>0){
+    toast('आपके पास '+fs+' Free Spin उपलब्ध हैं! Home पेज पर Daily Spin से घुमाएँ।');
   } else {
-    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें!');
+    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें! (सभी गेम्स में गिना जाता है)');
   }
 };
 
 let AC,FX,MB,mT,mstep=0;
-// Task 1: Mute lock — sound OFF hone par FX aur MB dono 0 ho jayenge
 function applyAudioState(){
   if(FX)FX.gain.value=S.sfx?1:0;
   if(MB)MB.gain.value=(S.sfx&&S.music)?1:0;
@@ -143,7 +136,10 @@ function syncGyanBar(){
   $('#g-hint').textContent='💡 '+gc.hints;
   $('#g-life').textContent='❤️ '+gc.lives;
   updateSpinFab();
+  if(typeof GyanCore.updateFreeLifeButton==='function')GyanCore.updateFreeLifeButton();
 }
+window.syncGyanHUD = syncGyanBar;
+
 const vib=p=>{if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 
 function ac(){try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();FX=AC.createGain();FX.connect(AC.destination);MB=AC.createGain();MB.connect(AC.destination);const d=AC.createDelay(1);d.delayTime.value=.38;const f=AC.createGain();f.gain.value=.42;MB.connect(d);d.connect(f);f.connect(d);d.connect(AC.destination);applyAudioState();music()}if(AC.state=='suspended')AC.resume();applyAudioState()}catch(e){}}
@@ -261,7 +257,7 @@ function endMove(){
     GyanCore.useLife();
     syncGyanBar();
     if(GyanCore.getState().lives<=0){
-      GyanCore.showRewardModal('life', () => syncGyanBar());
+      GyanCore.showRewardModal('life', () => syncGyanBar(), () => startLevel(G.n));
     }
     setTimeout(()=>{if(G&&G.over==2)modal('over')},600);
   }
@@ -271,10 +267,14 @@ function winGame(){
  const LV=G.LV,par=LV.par,m=G.moves,stars=m<=par*1.3+2?3:m<=par*1.9+4?2:1,coins=stars===3?10:stars===2?7:5;
  GyanCore.addPoints(coins);
  GyanCore.setLevel('color',G.n+1);
- setSpinProg(getSpinProg()+1); // Task 11: +1 progress har level complete par
+ let spinNote='';
+ if(typeof GyanCore.addSpinProgress==='function'){
+  const res=GyanCore.addSpinProgress(1);
+  if(res.earned)spinNote=' • 🎁 +1 Free Spin!';
+ }
  syncGyanBar();
  burst(W/2,H*.4,50,COLS,'c');
- setTimeout(()=>{$('#wTitle').textContent='Level '+G.n+' Complete!';$('#wInfo').textContent='+'+coins+' 🪙';
+ setTimeout(()=>{$('#wTitle').textContent='Level '+G.n+' Complete!';$('#wInfo').textContent='+'+coins+' 🪙'+spinNote;
   $$('#wStars i').forEach((e,i)=>{e.classList.toggle('on',i<stars)});modal('win')},900)}
 function update(dt){
  const A=G.anim;
