@@ -211,13 +211,13 @@ let spinning = false;
 let sessionStartMs = Date.now();
 let deferredPrompt = null; // Task 8 PWA Install
 
-// Task 5: 5 ko hatakar 20 points, plus 1 Life aur 1 Hint
+// Task 1: Updated Spin Wheel — 10 Coins hatakar 2 Life joda gaya (6 mein se 3 Life/Hint)
 const WHEEL_ITEMS = [
   { label: '20 🪙', col: '#ff4f8b', type: 'pts', val: 20 },
-  { label: '10 🪙', col: '#3d8bff', type: 'pts', val: 10 },
+  { label: '1 ❤️', col: '#ff5c45', type: 'life', val: 1 },
   { label: '1 💡', col: '#ffd23f', type: 'hint', val: 1 },
   { label: '15 🪙', col: '#3ddc84', type: 'pts', val: 15 },
-  { label: '1 ❤️', col: '#ff5c45', type: 'life', val: 1 },
+  { label: '2 ❤️', col: '#3d8bff', type: 'life', val: 2 },
   { label: '25 🪙', col: '#a04dff', type: 'pts', val: 25 }
 ];
 
