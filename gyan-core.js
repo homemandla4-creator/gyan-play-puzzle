@@ -157,6 +157,28 @@ window.GyanCore = (function () {
     pushScore();
   }
 
+  // नया बोनस मिलने पर सुंदर पॉप-अप
+  function showBonusPopup(amount) {
+    try {
+      if (document.getElementById('gyan-bonus-popup')) return;
+      const wrap = document.createElement('div');
+      wrap.id = 'gyan-bonus-popup';
+      wrap.style.cssText = 'position:fixed;inset:0;z-index:10000;background:rgba(5,8,24,.88);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif;';
+      wrap.innerHTML = `
+        <div style="width:100%;max-width:340px;background:linear-gradient(145deg,#1b2a66,#2f1860);border:2px solid #ffd23f;border-radius:24px;padding:22px 18px;text-align:center;color:#fff;box-shadow:0 20px 50px rgba(0,0,0,.65);">
+          <div style="font-size:48px;margin-bottom:6px;">🎉</div>
+          <h3 style="margin:0 0 8px;font-size:21px;color:#ffd23f;">बधाई हो! बोनस मिला!</h3>
+          <p style="margin:0 0 16px;font-size:14px;color:#dbe6ff;line-height:1.5;">
+            आपके बढ़िया गेम खेलने के लिए इनाम में आपको <b style="color:#ffd23f;font-size:18px;">+${amount} 🪙</b> मिले हैं!
+          </p>
+          <button id="g-bonus-ok" style="width:100%;border:0;border-radius:14px;padding:12px;font-size:15px;font-weight:900;background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;cursor:pointer;">ठीक है, धन्यवाद!</button>
+        </div>
+      `;
+      document.body.appendChild(wrap);
+      wrap.querySelector('#g-bonus-ok').onclick = () => wrap.remove();
+    } catch (e) {}
+  }
+
   async function syncFromSheet() {
     if (!navigator.onLine) return getRemoteData();
     try {
@@ -169,25 +191,28 @@ window.GyanCore = (function () {
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
 
         let changed = false;
+        let newlyAwardedBonus = 0;
 
-        // Free Spin sync
         if (typeof data.myFreeSpins === 'number' && data.myFreeSpins > s.freeSpins) {
           s.freeSpins = data.myFreeSpins;
           changed = true;
         }
 
-        // Safe Bonus Points sync (sirf naya badha hua bonus ek baar judega)
         if (typeof data.myBonusPoints === 'number' && data.myBonusPoints > s.claimedBonusPoints) {
           const diff = data.myBonusPoints - s.claimedBonusPoints;
           s.claimedBonusPoints = data.myBonusPoints;
           s.points += diff;
           s.todayPoints += diff;
+          newlyAwardedBonus = diff;
           changed = true;
         }
 
         if (changed) {
           saveState(s);
           pushScore();
+          if (newlyAwardedBonus > 0) {
+            showBonusPopup(newlyAwardedBonus);
+          }
         } else if (localStorage.getItem(REF_KEY)) {
           pushScore();
         }
