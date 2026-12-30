@@ -6,7 +6,6 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui-rounded,"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;font-weight:800;color:#fff;touch-action:manipulation}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .hide{display:none!important}
-/* Task 10: z-index 50 taaki modal (z-index 30) ke upar bhi ← Home saaf dikhe aur clickable rahe */
 #gyan-bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 8px;background:rgba(20,10,65,.96);border-bottom:1px solid rgba(255,255,255,.15)}
 #gyan-bar a{text-decoration:none;background:rgba(255,255,255,.16);border:1px solid #8cf0ff;color:#fff;padding:6px 10px;border-radius:10px;font-size:12px;font-weight:800;white-space:nowrap}
 .g-mid{font-size:13px;font-weight:800;color:#8cf0ff;white-space:nowrap}
@@ -25,11 +24,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
 .btn.glass{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 60px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#2b1a7a;padding:8px 16px;border-radius:14px;opacity:0;pointer-events:none;transition:.25s;font-size:13px;z-index:60}
 #toast.on{opacity:1}
-/* Task 11: Corner 10-Level Spin Badge */
+/* Task 7: Preview Image button (sabhi levels mein) */
+#preview-fab{position:fixed;left:12px;bottom:14px;z-index:25;background:rgba(20,10,65,.95);border:2px solid #8cf0ff;color:#fff;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#preview-fab.free{border-color:#3ddc84;color:#8effc1}
+/* Task 2: Corner 10-Level Spin Badge */
 #spin-fab{position:fixed;right:12px;bottom:14px;z-index:25;background:rgba(20,10,65,.95);border:2px solid #ffd23f;color:#fff;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 #spin-fab.ready{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#2b1a00;animation:pulseSpin 1.1s infinite}
 @keyframes pulseSpin{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-/* Task 11: Quick In-Game Settings Modal */
+/* In-Game Settings Modal */
 #set-modal{position:fixed;inset:0;background:rgba(8,4,40,.85);z-index:70;display:none;align-items:center;justify-content:center;padding:16px}
 #set-modal.on{display:flex}
 .set-card{width:100%;max-width:300px;background:#2a1a7a;border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:18px;text-align:center}
@@ -49,7 +51,6 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
   </div>
 </div>
 <canvas id="c"></canvas>
-<!-- Task 10: Neeche wala extra Home button hataya (upar header mein Home pehle se hai) -->
 <section id="win" class="scr modal hide">
   <div class="card">
     <h2 id="wTitle">Complete!</h2>
@@ -60,10 +61,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a7a;font-family:ui
   </div>
 </section>
 
-<!-- Task 11: Corner 10-level Free Spin progress -->
+<!-- Task 7: Permanent Preview Button for all levels -->
+<button type="button" id="preview-fab" class="free">👁️ Free</button>
+<!-- Task 2: Corner 10-level Free Spin progress -->
 <button type="button" id="spin-fab">🎡 0/10</button>
 
-<!-- Task 11: In-Game Settings Modal (No Support button) -->
 <div id="set-modal">
   <div class="set-card">
     <h3>⚙️ सेटिंग्स</h3>
@@ -140,10 +142,11 @@ const MAXLV=120;
 let gc=GyanCore.getState();
 let S={unlocked:Math.min(MAXLV,gc.levels.layer||1),sfx:gc.settings.sound!==false,vib:gc.settings.vibration!==false};
 let Gm=null;
-const SPIN_PROG_KEY='gyan_spin_10_progress';
 
-function getSpinProg(){return Number(localStorage.getItem(SPIN_PROG_KEY)||0)}
-function setSpinProg(v){localStorage.setItem(SPIN_PROG_KEY,String(Math.max(0,v)));updateSpinFab()}
+// Task 2: Global 10-Level Spin Progress from GyanCore
+function getSpinProg(){
+  return typeof GyanCore.getSpinProgress==='function' ? GyanCore.getSpinProgress() : 0;
+}
 function updateSpinFab(){
   const p=getSpinProg(),fab=$('#spin-fab');
   if(!fab)return;
@@ -152,14 +155,26 @@ function updateSpinFab(){
 }
 $('#spin-fab').onclick=()=>{
   const p=getSpinProg();
-  if(p>=10){
-    if(typeof GyanCore.addFreeSpins==='function')GyanCore.addFreeSpins(1);
-    setSpinProg(p-10);
-    toast('🎉 +1 Free Spin मिला! Home पेज पर Daily Spin से घुमाएँ।');
+  const fs=Number(GyanCore.getState().freeSpins||0);
+  if(fs>0){
+    toast('आपके पास '+fs+' Free Spin उपलब्ध हैं! Home पेज पर Daily Spin से घुमाएँ।');
   } else {
-    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें!');
+    toast('1 Free Spin पाने के लिए '+(10-p)+' लेवल और पूरे करें! (सभी गेम्स में गिना जाता है)');
   }
 };
+
+// Task 7: Update Preview button label (1st free per level, then 10 Coins)
+function updatePreviewFab(){
+  const fab=$('#preview-fab');
+  if(!fab||!Gm)return;
+  if(Gm.freePreviewUsed){
+    fab.textContent='👁️ 10 🪙';
+    fab.classList.remove('free');
+  } else {
+    fab.textContent='👁️ Free';
+    fab.classList.add('free');
+  }
+}
 
 function syncSetBtns(){
   gc=GyanCore.getState();
@@ -183,7 +198,11 @@ function syncGyanBar(){
   $('#g-hint').textContent='💡 '+gc.hints;
   $('#g-life').textContent='❤️ '+gc.lives;
   updateSpinFab();
+  updatePreviewFab();
+  if(typeof GyanCore.updateFreeLifeButton==='function')GyanCore.updateFreeLifeButton();
 }
+window.syncGyanHUD = syncGyanBar;
+
 const vib=p=>{if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2000)}
 let AC,FX;
@@ -215,7 +234,7 @@ const cv=$('#c');let ctx=cv.getContext('2d'),W=0,H=0,dpr=1,clock=0;
 const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
 function makePic(id){const c=document.createElement('canvas');c.width=c.height=512;drawPic(c.getContext('2d'),id,512);return c}
 function mk(n){
- const sp=spec(n),pid=picId(n),r=rng(n*131+7),G={n,sp,pid,pic:makePic(pid),preview:0,seam:1,over:0,drag:null,combo:0,wrongTries:0,hintPiece:null,hintTimer:0};
+ const sp=spec(n),pid=picId(n),r=rng(n*131+7),G={n,sp,pid,pic:makePic(pid),preview:0,freePreviewUsed:false,seam:1,over:0,drag:null,combo:0,wrongTries:0,hintPiece:null,hintStripId:null,hintTimer:0};
  const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  if(sp.swap){const k=sp.k;let perm,tries=0;do{perm=shuf([...Array(k).keys()])}while(perm.some((v,i)=>v==i)&&tries++<200);G.perm=perm;G.flip=Array.from({length:k},()=>sp.rot&&r()<.5?1:0);if(sp.rot&&!G.flip.some(x=>x))G.flip[0]=1;
   G.strips=perm.map((id)=>({id,x:W/2,y:H+60,ang:G.flip[id]*Math.PI}))}
@@ -225,7 +244,7 @@ function mk(n){
   if(sp.rot&&G.pieces.every(p=>p.rn%4==0))G.pieces[0].rn=1+Math.floor(r()*3);G.pieces.forEach(p=>p.ang=p.rn*Math.PI/2)}
  return G}
 function layoutGame(){
- const G=Gm;if(!G)return;const sw=G.sp.swap,top=64,bot=24,avail=H-top-bot;
+ const G=Gm;if(!G)return;const sw=G.sp.swap,top=64,bot=54,avail=H-top-bot;
  if(sw){G.bs=Math.min(W-28,avail-10);G.bx=(W-G.bs)/2;G.by=top+(avail-G.bs)/2;return}
  G.bs=clamp(Math.min(W-28,avail-170),140,W-28);G.bx=(W-G.bs)/2;G.by=top+6;const ty=G.by+G.bs+18;G.tray={x:10,y:ty,w:W-20,h:H-bot-ty-4};
  const n=G.pieces.length,T=G.tray;let best=null;for(let c=1;c<=n;c++){const rw=Math.ceil(n/c),cell=Math.min(T.w/c,T.h/rw);if(!best||cell>best.cell)best={c,rw,cell}}
@@ -246,10 +265,21 @@ function drawGame(G){
    ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.ang);rr(-w/2,-hh/2,w,hh,8);ctx.clip();
    h?ctx.drawImage(G.pic,0,s.id*src,512,src,-w/2,-hh/2,w,hh):ctx.drawImage(G.pic,s.id*src,0,src,512,-w/2,-hh/2,w,hh);
    ctx.restore();
+   // Task 7: Highlight misplaced strip on Hint
+   if(G.hintTimer>0 && G.hintStripId===s.id){
+    ctx.save();
+    ctx.translate(s.x,s.y);ctx.rotate(s.ang);
+    rr(-w/2,-hh/2,w,hh,8);
+    ctx.strokeStyle='#ffd23f';
+    ctx.lineWidth=4+2*Math.sin(clock*12);
+    ctx.shadowColor='#ffd23f';
+    ctx.shadowBlur=16;
+    ctx.stroke();
+    ctx.restore();
+   }
   });
  } else {
   if(G.sp.ghost&&!G.over)G.pieces.forEach(p=>{if(p.placed)return;ctx.save();ctx.translate(G.bx+p.cx*G.bs,G.by+p.cy*G.bs);ctx.scale(G.bs,G.bs);ctx.translate(-p.cx,-p.cy);pPath(p);ctx.strokeStyle='rgba(255,255,255,.4)';ctx.lineWidth=2/G.bs;ctx.stroke();ctx.restore()});
-  // Task 2: Hint glow target outline
   if(G.hintPiece && !G.hintPiece.placed && G.hintTimer > 0){
     const hp=G.hintPiece;
     ctx.save();
@@ -269,7 +299,21 @@ function drawGame(G){
    pPath(p);ctx.clip();ctx.drawImage(G.pic,0,0,1,1);ctx.restore();
   });
  }
- if(G.preview>0){ctx.save();ctx.globalAlpha=Math.min(1,G.preview);rr(G.bx,G.by,G.bs,G.bs,14);ctx.clip();ctx.drawImage(G.pic,G.bx,G.by,G.bs,G.bs);ctx.restore()}
+ // Task 7: Target Image Preview Overlay (3-4 sec)
+ if(G.preview>0){
+  ctx.save();
+  ctx.globalAlpha=Math.min(.92,G.preview);
+  rr(G.bx,G.by,G.bs,G.bs,14);
+  ctx.clip();
+  ctx.drawImage(G.pic,G.bx,G.by,G.bs,G.bs);
+  ctx.restore();
+  ctx.save();
+  ctx.strokeStyle='#8cf0ff';
+  ctx.lineWidth=3;
+  rr(G.bx,G.by,G.bs,G.bs,14);
+  ctx.stroke();
+  ctx.restore();
+ }
 }
 
 function startLevel(n){ac();n=clamp(n,1,MAXLV);Gm=mk(n);layoutGame();$('#win').classList.add('hide');syncGyanBar()}
@@ -278,14 +322,18 @@ function winGame(G){
  G.over=1;sfx.win();vib([60,40,120]);const sp=G.sp,stars=3,coins=Math.min(10,5+sp.tier);
  GyanCore.addPoints(coins);
  GyanCore.setLevel('layer',Math.min(MAXLV,G.n+1));
- setSpinProg(getSpinProg()+1); // Task 11: +1 progress har level complete par
+ let spinNote='';
+ if(typeof GyanCore.addSpinProgress==='function'){
+  const res=GyanCore.addSpinProgress(1);
+  if(res.earned)spinNote=' • 🎁 +1 Free Spin!';
+ }
  syncGyanBar();
  setTimeout(()=>{const wc=$('#wPic').getContext('2d');wc.clearRect(0,0,300,300);wc.drawImage(G.pic,0,0,300,300);
-  $('#wTitle').textContent='Level '+G.n+' Complete!';$('#wInfo').textContent='+'+coins+' 🪙';
+  $('#wTitle').textContent='Level '+G.n+' Complete!';$('#wInfo').textContent='+'+coins+' 🪙'+spinNote;
   $$('#wStars i').forEach((e,i)=>e.classList.toggle('on',i<stars));$('#bNext').classList.toggle('hide',G.n>=MAXLV);$('#win').classList.remove('hide')},700)}
 function update(dt){
  const G=Gm;if(!G)return;if(G.seam>0&&G.over==1)G.seam=Math.max(0,G.seam-dt*2.2);if(G.preview>0)G.preview-=dt;
- if(G.hintTimer>0){G.hintTimer-=dt;if(G.hintTimer<=0)G.hintPiece=null}
+ if(G.hintTimer>0){G.hintTimer-=dt;if(G.hintTimer<=0){G.hintPiece=null;G.hintStripId=null}}
  if(G.sp.swap){const d=G.drag;G.strips.forEach(s=>{const slot=G.perm.indexOf(s.id),c=slotC(G,slot),k=Math.min(1,dt*14);
    if(d&&d.s==s){s.x=d.px-d.ox;s.y=d.py-d.oy}else{s.x+=(c[0]-s.x)*k;s.y+=(c[1]-s.y)*k}s.ang+=(G.flip[s.id]*Math.PI-s.ang)*Math.min(1,dt*14)});
  } else {const d=G.drag;for(const p of G.pieces){p.ang+=(p.rn*Math.PI/2-p.ang)*Math.min(1,dt*16);
@@ -300,7 +348,6 @@ cv.addEventListener('pointerdown',e=>{
  else{for(let i=G.pieces.length-1;i>=0;i--){const p=G.pieces[i];if(p.placed||!hitPiece(p,x,y))continue;const sc=G.bs*p.s,dx=x-p.x,dy=y-p.y,ca=Math.cos(p.ang),sa=Math.sin(p.ang);d.p=p;d.gu=(ca*dx+sa*dy)/sc;d.gv=(-sa*dx+ca*dy)/sc;p.drag=true;G.pieces.push(G.pieces.splice(i,1)[0]);G.drag=d;sfx.pick();return}}});
 addEventListener('pointermove',e=>{const d=Gm&&Gm.drag;if(!d||e.pointerId!=d.id)return;d.px=e.clientX;d.py=e.clientY;if(Math.hypot(d.px-d.x0,d.py-d.y0)>8)d.moved=true});
 
-// Task 2: Auto snap-back helper for pointerup and pointercancel
 function releaseDrag(e){
  const G=Gm,d=G&&G.drag;if(!d||(e&&e.pointerId!=null&&e.pointerId!=d.id))return;
  G.drag=null;
@@ -315,15 +362,42 @@ function releaseDrag(e){
   sfx.snap(G.combo);checkWin(G);
  } else {
   sfx.bad();vib(20);
-  // Task 2: 2-3 galat try par Hint lene ka sujhav
   G.wrongTries++;
   if(G.wrongTries>=2 && G.wrongTries%2===0){
-   toast('सही जगह नहीं मिली? ऊपर 💡 Hint से चमकता हुआ स्थान देखें!');
+   toast('सही जगह नहीं मिली? नीचे 👁️ Preview या ऊपर 💡 Hint देखें!');
   }
  }
 }
 addEventListener('pointerup',releaseDrag);
 addEventListener('pointercancel',releaseDrag);
+
+// Task 7: Preview button logic (1st free per level, then 10 Coins or Rewarded Ad)
+$('#preview-fab').onclick=()=>{
+ if(!Gm||Gm.over)return;
+ ac();
+ if(!Gm.freePreviewUsed){
+  Gm.freePreviewUsed=true;
+  Gm.preview=3.5;
+  updatePreviewFab();
+  sfx.pick();
+  toast('मुफ़्त Preview (3.5 सेकंड)!');
+  return;
+ }
+ if(GyanCore.spendPoints(10)){
+  Gm.preview=3.5;
+  syncGyanBar();
+  sfx.pick();
+  toast('Preview (-10 🪙)');
+ } else {
+  GyanCore.showRewardModal('hint', ok => {
+   syncGyanBar();
+   if(ok && Gm && !Gm.over){
+    Gm.preview=3.5;
+    toast('Preview चालू!');
+   }
+  });
+ }
+};
 
 function activateHint(){
  if(!Gm||Gm.over)return;
@@ -331,6 +405,14 @@ function activateHint(){
  if(!Gm.sp.swap){
   const target=Gm.pieces.find(p=>!p.placed);
   if(target){Gm.hintPiece=target;Gm.hintTimer=4}
+ } else {
+  // Task 7: Highlight first misplaced or flipped strip
+  const badIdx=Gm.perm.findIndex((id,slot)=>id!==slot || Gm.flip[id]);
+  if(badIdx>=0){
+   Gm.hintStripId=Gm.perm[badIdx];
+   Gm.hintTimer=3.5;
+   toast('पीली चमकती पट्टी को सही जगह/दिशा में रखें!');
+  }
  }
 }
 
