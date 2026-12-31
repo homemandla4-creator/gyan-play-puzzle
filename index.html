@@ -179,7 +179,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 32px;display:fle
       <button type="button" class="mbtn alt" id="bSyncId" style="margin-top:0;padding:8px;font-size:12px">ID सिंक करें</button>
     </div>
     <button type="button" class="mbtn gold" onclick="closeM('mSet')">बंद करें</button>
-    <div class="ver-txt">Version: v1.1</div>
+    <div class="ver-txt">Version: v1.2</div>
   </div>
 </div>
 
@@ -410,9 +410,9 @@ $('#bSyncId').onclick = () => {
   st.playerId = newId;
   GyanCore.saveState(st);
   try { localStorage.setItem('gyan_player_id', newId); } catch (e) {}
-  GyanCore.syncFromSheet().then(() => {
+  GyanCore.syncFromSheet(true).then(() => {
     renderUI();
-    toast('Player ID सिंक हो गई: ' + newId);
+    toast('डेटा सिंक हो गया: ' + newId);
   });
 };
 
