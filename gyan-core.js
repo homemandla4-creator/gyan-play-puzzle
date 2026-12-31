@@ -100,8 +100,8 @@ window.GyanCore = (function () {
       },
       leaderboard: [],
       adConfig: {
-        Adsterra_Banner: { status: 'ON', code: '' },
-        Adsterra_Rewarded: { status: 'ON', code: 'https://araplhn.org/4/c915a80df7dda7ef03d326dd6ef26414' }
+        Adsterra_Banner: { status: 'OFF', code: '' },
+        Adsterra_Rewarded: { status: 'OFF', code: '' }
       }
     };
   }
@@ -519,22 +519,18 @@ window.GyanCore = (function () {
     const old = document.getElementById('gyan-ad-modal');
     if (old) old.remove();
 
-    const rem = getRemoteData();
     const isSlot = type === 'slot';
     const adDuration = isSlot ? 40 : 20;
     const cost = type === 'hint' ? 100 : (isSlot ? 150 : 200);
     const label = type === 'hint' ? '💡 Hint' : (isSlot ? '🔩 +1 Slot' : '❤️ Life');
-    const adObj = rem.adConfig && rem.adConfig.Adsterra_Rewarded;
-    const adLink = (adObj && adObj.code && adObj.code.startsWith('http'))
-      ? adObj.code
-      : 'https://araplhn.org/4/c915a80df7dda7ef03d326dd6ef26414';
-    const adOn = !adObj || adObj.status === 'ON';
+    const adLink = '';
+    const adOn = false;
     const heading = isSlot
       ? 'पार्किंग फुल हो गई! (Full!)'
       : (type === 'life' && getState().lives <= 0 ? 'आज की लाइफ़ खत्म! ❤️' : (label + ' खत्म!'));
     const msgText = isSlot
-      ? '+1 खाली पार्किंग स्लॉट खोलने के लिए ' + adDuration + ' sec का Ad देखें ताकि आप आगे खेल सकें!'
-      : '+1 ' + label + ' लेने के लिए ' + adDuration + ' sec का Ad देखें या Coins इस्तेमाल करें।';
+      ? '+1 खाली पार्किंग स्लॉट खोलने के लिए Coins इस्तेमाल करें ताकि आप आगे खेल सकें!'
+      : '+1 ' + label + ' लेने के लिए Coins इस्तेमाल करें।';
 
     const wrap = document.createElement('div');
     wrap.id = 'gyan-ad-modal';
@@ -570,12 +566,12 @@ window.GyanCore = (function () {
         close();
         if (onDone) onDone(true);
       } else {
-        wrap.querySelector('#g-ad-msg').textContent = cost + ' Coins कम हैं! Ad देखें।';
+        wrap.querySelector('#g-ad-msg').textContent = cost + ' Coins कम हैं!';
       }
     };
 
     const wBtn = wrap.querySelector('#g-ad-watch');
-    if (wBtn) {
+    if (wBtn && adLink) {
       wBtn.onclick = () => {
         const box = wrap.querySelector('#g-ad-box');
         let left = adDuration;
