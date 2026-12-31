@@ -27,7 +27,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(11,21,51,.96);backdrop-f
 .stats{display:flex;gap:5px}
 .pill{background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 8px;font-size:11px;font-weight:800;white-space:nowrap;color:#fff}
 .pill.btn{cursor:pointer;border-color:var(--gold)}
-main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:flex;flex-direction:column;gap:12px}
+main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 32px;display:flex;flex-direction:column;gap:12px}
 .hero{background:linear-gradient(135deg,#1d2e6b,#3c1d70);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .hero h1{margin:0;font-size:19px}
 .hero p{margin:3px 0 0;font-size:12px;color:var(--mut)}
@@ -53,7 +53,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 .on-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:6px;box-shadow:0 0 6px var(--ok);vertical-align:middle}
 .lb-toggle{width:100%;border:1px solid rgba(255,255,255,.16);background:#0f1b40;color:var(--acc);padding:7px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin-top:4px}
 #lbListWrap.expanded{max-height:260px;overflow-y:auto;padding-right:2px}
-#ad-banner{position:fixed;left:0;right:0;bottom:0;height:54px;background:#081026;border-top:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mut);z-index:15;overflow:hidden}
+#ad-banner{display:none}
 .modal{position:fixed;inset:0;background:rgba(4,8,24,.86);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
 .mcard{width:100%;max-width:350px;background:#162452;border:1px solid rgba(255,255,255,.2);border-radius:22px;padding:18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6);max-height:90vh;overflow-y:auto}
@@ -65,7 +65,7 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
 #wheelWrap{position:relative;width:240px;height:240px;margin:8px auto}
 #wheelCv{width:240px;height:240px;border-radius:50%;transition:transform 3.6s cubic-bezier(.15,.85,.15,1);box-shadow:0 0 0 4px #ffd23f,0 10px 30px rgba(0,0,0,.45)}
 #ptr{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-size:24px;z-index:2;filter:drop-shadow(0 2px 4px #000)}
-#toast{position:fixed;left:50%;bottom:66px;transform:translateX(-50%);background:#fff;color:#111d42;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#fff;color:#111d42;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:80}
 #toast.on{opacity:1}
 .ver-txt{margin-top:10px;font-size:11px;color:var(--mut);font-weight:700}
 .sync-box{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);text-align:left}
@@ -89,10 +89,10 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   <div class="hero">
     <div>
       <h1>Gyan Play Puzzle</h1>
-      <p id="heroSub">4 मज़ेदार पज़ल गेम्स एक ही ऐप में</p>
+      <p id="heroSub">4 मज़ेदार पज़ल गेम्स एक साथ खेलें</p>
     </div>
     <div class="hero-acts">
-      <button type="button" class="pill btn" id="bDownload" title="Download App">⬇️</button>
+      <button type="button" class="pill btn" id="bDownload" title="Save to Home Screen">⬇️</button>
       <button type="button" class="pill btn" id="bSet">⚙️</button>
     </div>
   </div>
@@ -139,19 +139,6 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
   </div>
 </main>
 
-<div id="ad-banner">
-  <script>
-    atOptions = {
-      'key' : '4dcc8a2965ab85dd1903bb8b0b6b92fb',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/4dcc8a2965ab85dd1903bb8b0b6b92fb"></script>
-</div>
-
 <!-- Profile Modal -->
 <div class="modal" id="mProf">
   <div class="mcard">
@@ -187,12 +174,12 @@ main{max-width:520px;width:100%;margin:0 auto;padding:12px 12px 92px;display:fle
     <button type="button" class="mbtn alt" id="sVib">📳 वाइब्रेशन: ON</button>
     <a class="mbtn alt" href="https://sites.google.com/view/gyanmanch-privacy-policy" target="_blank">🔒 Privacy Policy</a>
     <div class="sync-box">
-      <label for="syncIdInp">🔗 Browser/App ID Sync (अपनी पुरानी ID डालें):</label>
+      <label for="syncIdInp">🔗 Browser ID Sync (अपनी पुरानी ID डालें):</label>
       <input type="text" class="inp" id="syncIdInp" placeholder="जैसे: GP-4125" style="margin:6px 0">
       <button type="button" class="mbtn alt" id="bSyncId" style="margin-top:0;padding:8px;font-size:12px">ID सिंक करें</button>
     </div>
     <button type="button" class="mbtn gold" onclick="closeM('mSet')">बंद करें</button>
-    <div class="ver-txt">App Version: v1.0</div>
+    <div class="ver-txt">Version: v1.1</div>
   </div>
 </div>
 
@@ -257,7 +244,7 @@ function updateSpinButtonText() {
 
 function applyLanguage(lang) {
   const isEn = lang === 'en';
-  $('#heroSub').textContent = isEn ? '4 fun puzzle games in one app' : '4 मज़ेदार पज़ल गेम्स एक ही ऐप में';
+  $('#heroSub').textContent = isEn ? 'Play 4 fun puzzle games online' : '4 मज़ेदार पज़ल गेम्स एक साथ खेलें';
   $('#lbTitle').textContent = isEn ? '🏆 Leaderboard' : '🏆 लीडरबोर्ड';
   $('#tToday').textContent = isEn ? 'Today' : 'Today (आज)';
   $('#tAll').textContent = isEn ? 'All Time' : 'All Time (कुल)';
@@ -392,13 +379,13 @@ function drawWheel() {
 
 function shareInvite() {
   const myId = GyanCore.getState().playerId;
-  const appUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/?ref=' + encodeURIComponent(myId);
-  const text = '🎮 Gyan Play Puzzle – 4 मज़ेदार पज़ल गेम्स एक ही ऐप में!\n\n' +
-               '👉 यहाँ से डाउनलोड करें / खेलें:\n' + appUrl + '\n\n' +
+  const browserUrl = 'https://homemandla4-creator.github.io/gyan-play-puzzle/?ref=' + encodeURIComponent(myId);
+  const text = '🎮 Gyan Play Puzzle – 4 मज़ेदार पज़ल गेम्स एक साथ!\n\n' +
+               '👉 सीधे ब्राउज़र में खेलें:\n' + browserUrl + '\n\n' +
                'मेरी रेफरल ID: ' + myId + '\n' +
                '(जुड़ने पर 50 🪙 + 1 Free Spin!)';
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
-  toast('लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 + 1 Free Spin मिलेंगे।');
+  toast('ब्राउज़र लिंक शेयर करें! दोस्त के जुड़ने पर 50 🪙 + 1 Free Spin मिलेंगे।');
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -412,7 +399,7 @@ $('#bDownload').onclick = async () => {
     await deferredPrompt.userChoice;
     deferredPrompt = null;
   } else {
-    toast('आपकी Player ID: ' + myId + ' — Menu → Add to Home Screen से ऐप इंस्टॉल करें।');
+    toast('आपकी Player ID: ' + myId + ' — Chrome Menu → Add to Home Screen से सेव करें।');
   }
 };
 
@@ -543,7 +530,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       nw.addEventListener('statechange', () => {
         if (nw.state === 'installed' && navigator.serviceWorker.controller) {
           const bar = document.createElement('div');
-          bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:64px;z-index:999;background:#ffd23f;color:#2b1a00;padding:10px 14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)';
+          bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:20px;z-index:999;background:#ffd23f;color:#2b1a00;padding:10px 14px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.45)';
           bar.innerHTML = '<span>🎉 नया अपडेट आ गया है!</span><button style="border:0;background:#2b1a00;color:#fff;padding:7px 12px;border-radius:10px;font-weight:800;cursor:pointer">Update Now</button>';
           bar.querySelector('button').onclick = () => nw.postMessage({ action: 'skipWaiting' });
           document.body.appendChild(bar);
