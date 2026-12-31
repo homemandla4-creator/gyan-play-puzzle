@@ -253,7 +253,7 @@ window.GyanCore = (function () {
     } catch (e) {}
   }
 
-  async function syncFromSheet() {
+  async function syncFromSheet(forceRestore) {
     if (!navigator.onLine) return getRemoteData();
     try {
       const s = getState();
@@ -265,6 +265,21 @@ window.GyanCore = (function () {
         localStorage.setItem(CFG_KEY, JSON.stringify(data));
 
         let changed = false;
+
+        // Auto-Restore: अगर यूज़र ने ID सिंक किया है, तो शीट से नाम, पॉइंट्स और लेवल वापस लाएँ
+        if (forceRestore && Array.isArray(data.leaderboard)) {
+          const me = data.leaderboard.find(r => r.id === s.playerId);
+          if (me) {
+            if (me.name) s.playerName = me.name;
+            if (typeof me.today === 'number' || me.today) s.todayPoints = Number(me.today) || 0;
+            if (typeof me.all === 'number' || me.all) s.points = Number(me.all) || 0;
+            if (me.arrowLv) s.levels.arrow = Number(me.arrowLv) || 1;
+            if (me.colorLv) s.levels.color = Number(me.colorLv) || 1;
+            if (me.screwLv) s.levels.screw = Number(me.screwLv) || 1;
+            if (me.layerLv) s.levels.layer = Number(me.layerLv) || 1;
+            changed = true;
+          }
+        }
 
         if (typeof data.myFreeSpins === 'number' && data.myFreeSpins > s.freeSpins) {
           s.freeSpins = data.myFreeSpins;
@@ -285,7 +300,8 @@ window.GyanCore = (function () {
         if (changed) {
           saveState(s);
         }
-        if (localStorage.getItem(REF_KEY)) {
+        // ध्यान दें: forceRestore के समय pushScore() नहीं चलाना है ताकि शीट का डेटा ओवरराइट न हो
+        if (!forceRestore && localStorage.getItem(REF_KEY)) {
           pushScore();
         }
         return data;
